@@ -1,0 +1,9 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "ring", "x": 0, "y": 52, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel Ring", "svg": "parts/ws2812-ring-12.svg", "ring": true, "length": 24}}
+  ],
+  "wires": [
+    {"from": "main.GP2", "to": "ring.din", "color": "green"}
+  ]
+}

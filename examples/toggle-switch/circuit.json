@@ -1,0 +1,10 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "button", "x": 13, "y": -26, "rotation": 0, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}}
+  ],
+  "wires": [
+    {"from": "main.D2", "to": "button.A", "color": "green"},
+    {"from": "main.GND#1", "to": "button.B", "color": "black"}
+  ]
+}

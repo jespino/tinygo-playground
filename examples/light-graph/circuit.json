@@ -1,0 +1,11 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/xiao-esp32s3.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": 36, "y": -3, "rotation": 90, "config": {"type": "photoresistor", "humanName": "Light sensor", "svg": "parts/photoresistor.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red"},
+    {"from": "main.D0", "to": "sensor.SIG", "color": "green", "points": [[-15, -9], [-15, -16], [18, -16], [22, -4]]},
+    {"from": "main.GND#1", "to": "sensor.GND", "color": "black"}
+  ]
+}

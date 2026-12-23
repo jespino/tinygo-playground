@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "slow", "x": -14, "y": -26, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 0, 0], "current": 0.01}},
+    {"id": "medium", "x": -1, "y": -26, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "fast", "x": 12, "y": -26, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.D9", "to": "slow.anode", "color": "green"},
+    {"from": "main.D6", "to": "medium.anode", "color": "blue"},
+    {"from": "main.D3", "to": "fast.anode", "color": "yellow"},
+    {"from": "slow.cathode", "to": "medium.cathode", "color": "black"},
+    {"from": "medium.cathode", "to": "fast.cathode", "color": "black"},
+    {"from": "main.GND#1", "to": "fast.cathode", "color": "black", "points": [[20, -18], [20, -30]]}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "knob", "x": -6, "y": -34, "rotation": 0, "config": {"type": "potentiometer", "humanName": "Potentiometer", "svg": "parts/potentiometer.svg"}},
+    {"id": "servo", "x": 4, "y": 32, "rotation": 0, "config": {"type": "servo", "humanName": "Servo SG90", "svg": "parts/servo-sg90.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "knob.VCC", "color": "red"},
+    {"from": "main.GND#2", "to": "knob.GND", "color": "black"},
+    {"from": "main.GP26", "to": "knob.SIG", "color": "green"},
+    {"from": "main.GP15", "to": "servo.control", "color": "blue"}
+  ]
+}

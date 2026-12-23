@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -12, "y": 30, "rotation": 180, "config": {"type": "thermistor", "humanName": "Thermistor", "svg": "parts/thermistor.svg"}, "values": {"temperature": 18}},
+    {"id": "relay", "x": 54, "y": -10, "rotation": 0, "config": {"type": "relay", "humanName": "Relay", "svg": "parts/relay.svg"}},
+    {"id": "heater", "x": 98, "y": -16, "rotation": 0, "config": {"type": "lamp", "humanName": "Lamp", "svg": "parts/lamp.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red"},
+    {"from": "main.A0", "to": "sensor.SIG", "color": "green"},
+    {"from": "main.GND#2", "to": "sensor.GND", "color": "black", "points": [[16, 16], [-6, 16]]},
+    {"from": "main.D2", "to": "relay.IN", "color": "blue", "points": [[9, -14], [26, -14]]},
+    {"from": "main.5V", "to": "relay.VCC", "color": "red", "points": [[11, 14], [28, 14], [28, -13]]},
+    {"from": "main.GND#2", "to": "relay.GND", "color": "black", "points": [[17, 12], [30, 12]]},
+    {"from": "main.VIN", "to": "relay.COM", "color": "red", "points": [[20, 20], [78, 20], [78, -10]]},
+    {"from": "relay.NO", "to": "heater.A", "color": "yellow", "points": [[80, -16], [80, 8]]},
+    {"from": "main.GND#2", "to": "heater.B", "color": "black", "points": [[18, 24], [101, 24]]}
+  ]
+}

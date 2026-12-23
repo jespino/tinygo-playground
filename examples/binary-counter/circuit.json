@@ -1,0 +1,22 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "button", "x": -24, "y": -44, "rotation": 180, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}},
+    {"id": "bit0", "x": 38, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "bit1", "x": 27, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "bit2", "x": 16, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "bit3", "x": 5, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.D2", "to": "bit0.anode", "color": "green"},
+    {"from": "main.D3", "to": "bit1.anode", "color": "blue"},
+    {"from": "main.D4", "to": "bit2.anode", "color": "yellow"},
+    {"from": "main.D5", "to": "bit3.anode", "color": "orange"},
+    {"from": "main.D12", "to": "button.A", "color": "purple"},
+    {"from": "bit0.cathode", "to": "bit1.cathode", "color": "black"},
+    {"from": "bit1.cathode", "to": "bit2.cathode", "color": "black"},
+    {"from": "bit2.cathode", "to": "bit3.cathode", "color": "black"},
+    {"from": "bit3.cathode", "to": "button.B", "color": "black", "points": [[-4, -54], [-28, -54]]},
+    {"from": "main.GND#1", "to": "button.B", "color": "black", "points": [[-20, -32]]}
+  ]
+}

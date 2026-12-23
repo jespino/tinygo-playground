@@ -1,0 +1,9 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/digispark.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "candle", "x": 32, "y": 6, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel", "svg": "parts/ws2812.svg", "length": 1}}
+  ],
+  "wires": [
+    {"from": "main.P0", "to": "candle.din", "color": "green"}
+  ]
+}

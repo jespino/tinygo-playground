@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "led", "x": 4, "y": -44, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}},
+    {"id": "button", "x": 30, "y": -44, "rotation": 0, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}}
+  ],
+  "wires": [
+    {"from": "main.D9", "to": "led.anode", "color": "green"},
+    {"from": "main.GND#1", "to": "led.cathode", "color": "black"},
+    {"from": "main.D3", "to": "button.A", "color": "blue"},
+    {"from": "led.cathode", "to": "button.B", "color": "black", "points": [[0, -54], [34, -54]]}
+  ]
+}

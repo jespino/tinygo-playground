@@ -1,0 +1,15 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -6, "y": -34, "rotation": 0, "config": {"type": "hcsr04", "humanName": "Distance HC-SR04", "svg": "parts/hcsr04.svg"}, "values": {"distance": 30}},
+    {"id": "buzzer", "x": 40, "y": 0, "rotation": 90, "config": {"type": "buzzer", "humanName": "Buzzer", "svg": "parts/buzzer.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red", "points": [[-14, 14], [-28, 14], [-28, -15], [-12, -16]]},
+    {"from": "main.D8", "to": "sensor.TRIG", "color": "green"},
+    {"from": "main.D7", "to": "sensor.ECHO", "color": "blue"},
+    {"from": "main.GND#1", "to": "sensor.GND", "color": "black"},
+    {"from": "main.D3", "to": "buzzer.SIG", "color": "yellow", "points": [[7, -14], [26, -14]]},
+    {"from": "main.GND#2", "to": "buzzer.GND", "color": "black", "points": [[18, 13], [28, 12]]}
+  ]
+}

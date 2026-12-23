@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "soil", "x": -46, "y": 24, "rotation": 0, "config": {"type": "soilmoisture", "humanName": "Soil moisture", "svg": "parts/soil-moisture.svg"}, "values": {"moisture": 20}},
+    {"id": "relay", "x": 58, "y": 6, "rotation": 0, "config": {"type": "relay", "humanName": "Relay", "svg": "parts/relay.svg"}},
+    {"id": "pump", "x": 58, "y": -26, "rotation": 0, "config": {"type": "motor", "humanName": "DC motor", "svg": "parts/motor.svg"}}
+  ],
+  "wires": [
+    {"from": "main.GND#1", "to": "soil.GND", "color": "black", "points": [[-18, -16], [-49, -16]]},
+    {"from": "main.3V3", "to": "soil.VCC", "color": "red", "points": [[-13, -19], [-46, -19]]},
+    {"from": "main.GP26", "to": "soil.SIG", "color": "green", "points": [[-1, -22], [-43, -22]]},
+    {"from": "main.GP15", "to": "relay.IN", "color": "blue"},
+    {"from": "main.VBUS", "to": "relay.VCC", "color": "red", "points": [[-23, -26], [32, -26], [32, 3]]},
+    {"from": "main.GND#4", "to": "relay.GND", "color": "black", "points": [[20, -16], [29, -16], [29, 6]]},
+    {"from": "main.VBUS", "to": "relay.COM", "color": "red", "points": [[-23, -45], [100, -45], [100, 6]]},
+    {"from": "relay.NO", "to": "pump.A", "color": "yellow", "points": [[92, 0], [92, -30]]},
+    {"from": "main.GND#4", "to": "pump.B", "color": "black", "points": [[20, -14], [27, -14], [27, -7], [86, -7]]}
+  ]
+}

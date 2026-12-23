@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Capacitive soil moisture sensor. The real one is about 98mm long, it is
+shortened here to save space -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 22 60" width="22mm" height="60mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="soil-pcb" x2="1" y2="1"><stop offset="0" stop-color="#34383b"/><stop offset="1" stop-color="#121415"/></linearGradient>
+    <linearGradient id="soil-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="soil-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="soil-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="soil-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#soil-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="soil-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#soil-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+    <clipPath id="soil-probe"><path d="M 0,18 H 22 V 52 L 11,60 L 0,52 Z"/></clipPath>
+  </defs>
+
+  <!-- PCB with a pointed end -->
+  <path fill="url(#soil-pcb)" stroke="#050505" stroke-width=".12" d="M 1,0 H 21 A 1 1 0 0 1 22,1 V 52 L 11,60 L 0,52 V 1 A 1 1 0 0 1 1,0 Z"/>
+
+  <!-- wet part of the probe -->
+  <g clip-path="url(#soil-probe)">
+    <rect width="22" height="42" style="fill: #3b9be8; opacity: .45; transform: translateY(calc(60px - 42px * var(--control-moisture, 0)))"/>
+  </g>
+  <path d="M 2.4,20 V 51 L 11,57.2 L 19.6,51 V 20" fill="none" stroke="#6a6f73" stroke-width=".5"/>
+  <path d="M 0,18 H 22" stroke="#f4f4f0" stroke-width=".25"/>
+
+  <!-- electronics -->
+  <g transform="translate(11, 9.4)">
+    <path d="M -1.88,-2.35 V 2.35 M -0.62,-2.35 V 2.35 M 0.62,-2.35 V 2.35 M 1.88,-2.35 V 2.35" stroke="#d5d5cf" stroke-width=".3"/>
+    <rect x="-2.5" y="-1.95" width="5" height="3.9" rx=".12" fill="url(#soil-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <text y="0.42" font-size="1.2" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">555</text>
+  </g>
+  <g>
+    <use href="#soil-r" transform="translate(5, 8) rotate(90)"/>
+    <use href="#soil-r" transform="translate(5, 11) rotate(90)"/>
+    <use href="#soil-r" transform="translate(17, 8) rotate(90)"/>
+    <use href="#soil-c" transform="translate(17, 11) rotate(90)"/>
+    <use href="#soil-c" transform="translate(11, 14) rotate(0)"/>
+  </g>
+  <text x="11" y="17" font-size="1.4" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif" pointer-events="none">SOIL MOISTURE</text>
+
+  <!-- pins -->
+  <g data-pin="GND" transform="translate(7.19, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#soil-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VCC" transform="translate(9.73, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#soil-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SIG" transform="translate(12.27, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#soil-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g font-family="sans-serif" font-size=".85" text-anchor="middle" fill="#f4f4f0" pointer-events="none">
+    <text x="8.46" y="4.4">GND</text>
+    <text x="11.00" y="4.4">VCC</text>
+    <text x="13.54" y="4.4">AOUT</text>
+  </g>
+</svg>

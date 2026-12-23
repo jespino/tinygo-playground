@@ -1,0 +1,10 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "led", "x": -4, "y": -44, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 0, 0], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.D13", "to": "led.anode", "color": "green"},
+    {"from": "main.GND#1", "to": "led.cathode", "color": "black"}
+  ]
+}

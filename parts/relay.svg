@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Relay board with one channel, that turns on when IN is high -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 43 17.4" width="43mm" height="17.4mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="relay-pcb" x2="1" y2="1"><stop offset="0" stop-color="#2d5fb8"/><stop offset="1" stop-color="#143a80"/></linearGradient>
+    <linearGradient id="relay-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="relay-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="relay-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="relay-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#relay-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="relay-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#relay-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#relay-pcb)" fill-rule="evenodd" stroke="#0b2450" stroke-width=".12" d="
+    M 0.5,0 H 42.5 A 0.5 0.5 0 0 1 43,0.5 V 16.9 A 0.5 0.5 0 0 1 42.5,17.4 H 0.5 A 0.5 0.5 0 0 1 0,16.9 V 0.5 A 0.5 0.5 0 0 1 0.5,0 Z
+    M 1.10,2.1 A 1 1 0 1 0 3.10,2.1 A 1 1 0 1 0 1.10,2.1 Z
+    M 1.10,15.3 A 1 1 0 1 0 3.10,15.3 A 1 1 0 1 0 1.10,15.3 Z"/>
+
+  <!-- relay -->
+  <rect x="14.6" y="1" width="19" height="15.4" rx=".5" fill="#2f7fe0" stroke="#143a75" stroke-width=".2"/>
+  <path d="M 15.2,1.6 H 33" stroke="#fff" stroke-width=".4" opacity=".4"/>
+  <text x="24.1" y="5" font-size="1.7" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">SRD-05VDC</text>
+  <text x="24.1" y="7.2" font-size="1.2" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">10A 250VAC</text>
+  <!-- position of the contact -->
+  <g fill="none" stroke="#fff" stroke-width=".45" stroke-linecap="round" pointer-events="none">
+    <path d="M 18,12 H 20.6 M 27.4,9.8 H 30 M 27.4,14.2 H 30"/>
+    <path d="M 20.6,12 H 27.4" style="transform-origin: 20.6px 12px; transform: rotate(calc(18deg - 36deg * var(--active, 0))); transition: transform 60ms"/>
+  </g>
+  <!-- LEDs -->
+  <rect x="10.6" y="3" width="1.8" height="1.1" fill="#5e1c1c"/><rect x="10.6" y="3" width="1.8" height="1.1" style="fill: #ff4b3a; opacity: var(--powered, 0)"/>
+  <rect x="10.6" y="13" width="1.8" height="1.1" fill="#1c4d24"/><rect x="10.6" y="13" width="1.8" height="1.1" style="fill: #4dff6a; opacity: var(--active, 0)"/>
+  <g data-pin="VCC" transform="translate(1.5, 4.89)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#relay-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <text x="6.2" y="6.56" font-size="1.2" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">VCC</text>
+  <g data-pin="GND" transform="translate(1.5, 7.43)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#relay-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <text x="6.2" y="9.1" font-size="1.2" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">GND</text>
+  <g data-pin="IN" transform="translate(1.5, 9.97)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#relay-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <text x="6.2" y="11.64" font-size="1.2" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">IN</text>
+  <g data-pin="NO" transform="translate(37.40, 0.20)">
+    <rect x=".05" width="4.9" height="5.4" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="2.7" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="5.4" fill="transparent"/>
+  </g>
+  <g data-pin="COM" transform="translate(37.40, 5.70)">
+    <rect x=".05" width="4.9" height="5.4" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="2.7" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="5.4" fill="transparent"/>
+  </g>
+  <g data-pin="NC" transform="translate(37.40, 11.20)">
+    <rect x=".05" width="4.9" height="5.4" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="2.7" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="5.4" fill="transparent"/>
+  </g>
+  <text x="35.6" y="3.6" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">NO</text>
+  <text x="35.6" y="9.1" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">COM</text>
+  <text x="35.6" y="14.6" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">NC</text>
+</svg>

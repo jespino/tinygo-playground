@@ -11,8 +11,18 @@ easily run a local test server:
 
     $ go run .
 
+Some simulator support is not in TinyGo yet (currently the Digispark, and the
+names of the analog pins on the Raspberry Pi Pico). To use it locally, add the missing files to your TinyGo
+installation:
+
+    $ sudo cp tinygo-patches/*.go "$(tinygo env TINYGOROOT)/src/machine/"
+
 Some changes need to be tested in the Docker container used in production. Run
 `make run` to test such changes.
+
+## Examples
+
+The examples are stored in the `examples` directory, see [examples/README.md](examples/README.md).
 
 ## Building the Docker container
 
@@ -67,6 +77,12 @@ make push-gcloud
 ### TinyGo homepage/Tour
 
 You must update the submodule in the `tinygo-site` repo and then deploy that in order to pickup changes to the playground.
+
+### GitHub Pages
+
+The `pages` workflow publishes the frontend to GitHub Pages when `main` changes. It uses the public backend, so programs
+that need the files in `tinygo-patches` only work when that backend has them. GitHub Pages can't send the headers for
+cross-origin isolation, `isolation.js` adds them with a service worker.
 
 ## Architecture
 

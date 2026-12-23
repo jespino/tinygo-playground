@@ -1,0 +1,12 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "grid", "x": 92, "y": 0, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel Grid", "svg": "parts/ws2812-grid.svg", "grid": true, "rows": 12, "columns": 12, "length": 144}},
+    {"id": "button", "x": 21, "y": 26, "rotation": 180, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}}
+  ],
+  "wires": [
+    {"from": "main.GP2", "to": "grid.din", "color": "green", "points": [[-16, 20], [30, 16], [32, -49]]},
+    {"from": "main.GP15", "to": "button.A", "color": "blue"},
+    {"from": "main.GND#8", "to": "button.B", "color": "black"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "joystick", "x": -14, "y": -38, "rotation": 0, "config": {"type": "joystick", "humanName": "Joystick", "svg": "parts/joystick.svg"}},
+    {"id": "display", "x": -8, "y": 38, "rotation": 0, "config": {"type": "ssd1306", "humanName": "OLED SSD1306", "svg": "parts/ssd1306.svg", "width": 128, "height": 64}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "joystick.VCC", "color": "red"},
+    {"from": "main.GND#1", "to": "joystick.GND", "color": "black"},
+    {"from": "main.GP27", "to": "joystick.VRY", "color": "green"},
+    {"from": "main.3V3", "to": "display.VCC", "color": "red", "points": [[-13, -15], [-31, -15], [-31, 18], [-9, 18]]},
+    {"from": "main.GND#5", "to": "display.GND", "color": "black"},
+    {"from": "main.GP5", "to": "display.SCL", "color": "blue"},
+    {"from": "main.GP4", "to": "display.SDA", "color": "yellow"}
+  ]
+}

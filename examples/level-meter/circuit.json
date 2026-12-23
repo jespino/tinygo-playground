@@ -1,0 +1,26 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "knob", "x": 18, "y": 50, "rotation": 180, "config": {"type": "potentiometer", "humanName": "Potentiometer", "svg": "parts/potentiometer.svg"}},
+    {"id": "led1", "x": 42, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}},
+    {"id": "led2", "x": 32, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}},
+    {"id": "led3", "x": 22, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "led4", "x": 12, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 140, 0], "current": 0.01}},
+    {"id": "led5", "x": 2, "y": -44, "rotation": 270, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 0, 0], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.5V", "to": "knob.VCC", "color": "red"},
+    {"from": "main.GND#3", "to": "knob.GND", "color": "black", "points": [[14, 33], [24, 33]]},
+    {"from": "main.A0", "to": "knob.SIG", "color": "green"},
+    {"from": "main.D2", "to": "led1.anode", "color": "blue"},
+    {"from": "main.D3", "to": "led2.anode", "color": "yellow"},
+    {"from": "main.D4", "to": "led3.anode", "color": "orange"},
+    {"from": "main.D5", "to": "led4.anode", "color": "purple"},
+    {"from": "main.D6", "to": "led5.anode", "color": "white"},
+    {"from": "led1.cathode", "to": "led2.cathode", "color": "black"},
+    {"from": "led2.cathode", "to": "led3.cathode", "color": "black"},
+    {"from": "led3.cathode", "to": "led4.cathode", "color": "black"},
+    {"from": "led4.cathode", "to": "led5.cathode", "color": "black"},
+    {"from": "main.GND#1", "to": "led5.cathode", "color": "black", "points": [[-5, -46]]}
+  ]
+}

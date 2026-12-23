@@ -1,0 +1,34 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "led1", "x": -2, "y": 30, "rotation": 90, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 0, 0], "current": 0.01}},
+    {"id": "led2", "x": 12, "y": 30, "rotation": 90, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "led3", "x": 26, "y": 30, "rotation": 90, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}},
+    {"id": "led4", "x": 40, "y": 30, "rotation": 90, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [40, 110, 255], "current": 0.01}},
+    {"id": "button1", "x": -2, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 1", "svg": "parts/pushbutton.svg", "key": "1"}},
+    {"id": "button2", "x": 12, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 2", "svg": "parts/pushbutton.svg", "key": "2"}},
+    {"id": "button3", "x": 26, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 3", "svg": "parts/pushbutton.svg", "key": "3"}},
+    {"id": "button4", "x": 40, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 4", "svg": "parts/pushbutton.svg", "key": "4"}},
+    {"id": "buzzer", "x": -26, "y": 34, "rotation": 180, "config": {"type": "buzzer", "humanName": "Buzzer", "svg": "parts/buzzer.svg"}}
+  ],
+  "wires": [
+    {"from": "main.GP8", "to": "led1.anode", "color": "green"},
+    {"from": "main.GP10", "to": "led2.anode", "color": "blue"},
+    {"from": "main.GP12", "to": "led3.anode", "color": "yellow"},
+    {"from": "main.GP14", "to": "led4.anode", "color": "orange"},
+    {"from": "led1.cathode", "to": "led2.cathode", "color": "black"},
+    {"from": "led2.cathode", "to": "led3.cathode", "color": "black"},
+    {"from": "led3.cathode", "to": "led4.cathode", "color": "black"},
+    {"from": "main.GND#5", "to": "led1.cathode", "color": "black", "points": [[-14, 22], [-14, 40]]},
+    {"from": "main.GP22", "to": "button1.A", "color": "purple"},
+    {"from": "main.GP21", "to": "button2.A", "color": "white"},
+    {"from": "main.GP19", "to": "button3.A", "color": "green"},
+    {"from": "main.GP18", "to": "button4.A", "color": "blue"},
+    {"from": "button1.B", "to": "button2.B", "color": "black"},
+    {"from": "button2.B", "to": "button3.B", "color": "black"},
+    {"from": "button3.B", "to": "button4.B", "color": "black"},
+    {"from": "main.GND#2", "to": "button1.B", "color": "black", "points": [[-10, -20], [-10, -36]]},
+    {"from": "main.GP2", "to": "buzzer.SIG", "color": "yellow"},
+    {"from": "main.GND#5", "to": "buzzer.GND", "color": "black"}
+  ]
+}

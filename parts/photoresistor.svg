@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Light sensor module: a photoresistor to VCC and a 10k resistor to GND -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 15 21" width="15mm" height="21mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="ldr-pcb" x2="1" y2="1"><stop offset="0" stop-color="#34383b"/><stop offset="1" stop-color="#121415"/></linearGradient>
+    <linearGradient id="ldr-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="ldr-tin" x2="1" y2="1"><stop offset="0" stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <radialGradient id="ldr-glow"><stop offset=".5" stop-color="#ffe98a"/><stop offset="1" stop-color="#ffe98a" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#ldr-pcb)" fill-rule="evenodd" stroke="#050505" stroke-width=".12" d="
+    M 1,0 H 14 A 1 1 0 0 1 15,1 V 20 A 1 1 0 0 1 14,21 H 1 A 1 1 0 0 1 0,20 V 1 A 1 1 0 0 1 1,0 Z
+    M 1,11.5 A 1.1 1.1 0 1 0 3.2,11.5 A 1.1 1.1 0 1 0 1,11.5 Z
+    M 11.8,11.5 A 1.1 1.1 0 1 0 14,11.5 A 1.1 1.1 0 1 0 11.8,11.5 Z"/>
+
+  <!-- traces -->
+  <path d="M 5.6,9 V 11 L 4.96,12.4 V 17 M 9.4,9 V 12.6 L 7.5,14.4 V 17 M 9.1,12.9 H 10 V 17" fill="none" stroke="#5b6064" stroke-width=".25"/>
+
+  <!-- 10k resistor -->
+  <g transform="translate(8.6, 12.9)">
+    <rect x="-1" y="-.6" width="2" height="1.2" fill="url(#ldr-tin)"/>
+    <rect x="-.6" y="-.6" width="1.2" height="1.2" fill="#17181a"/>
+    <text y=".28" font-size=".75" text-anchor="middle" fill="#d8dadb" font-family="sans-serif">103</text>
+  </g>
+
+  <!-- photoresistor -->
+  <g transform="translate(7.5, 5.6)">
+    <circle r="4.6" style="fill: url(#ldr-glow); opacity: var(--control-light, 0)"/>
+    <circle r="2.55" fill="#e8d9b4" stroke="#a5946a" stroke-width=".15"/>
+    <circle r="2.2" fill="#d98b4a"/>
+    <path d="M -1.7,-1.3 H 1.5 V -.65 H -1.7 V 0 H 1.7 V .65 H -1.7 V 1.3 H 1.5" fill="none" stroke="#f1e2bd" stroke-width=".32" stroke-linejoin="round"/>
+    <circle cx="-1.95" cy="0" r=".25" fill="url(#ldr-tin)"/>
+    <circle cx="1.95" cy="0" r=".25" fill="url(#ldr-tin)"/>
+  </g>
+
+  <!-- printed text -->
+  <g font-family="sans-serif" font-size="1.25" text-anchor="middle" fill="#f4f4f0" pointer-events="none">
+    <text x="4.96" y="16.6">VCC</text>
+    <text x="7.5" y="16.6">S</text>
+    <text x="10.04" y="16.6">GND</text>
+  </g>
+
+  <!-- pins -->
+  <g data-pin="VCC" transform="translate(3.69, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ldr-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="SIG" transform="translate(6.23, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ldr-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="GND" transform="translate(8.77, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ldr-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+</svg>

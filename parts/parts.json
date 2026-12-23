@@ -33,25 +33,25 @@
     {
       "config": {
         "type": "ws2812",
-        "humanName": "NeoPixel 12 Ring",
+        "humanName": "NeoPixel Ring",
         "svg": "parts/ws2812-ring-12.svg",
+        "ring": true,
         "length": 12
+      },
+      "options": {
+        "length": {"title": "Pixels", "min": 6, "max": 60, "default": 12}
       }
     },
     {
       "config": {
         "type": "ws2812",
-        "humanName": "NeoPixel 16 Ring",
-        "svg": "parts/ws2812-ring-16.svg",
-        "length": 16
-      }
-    },
-    {
-      "config": {
-        "type": "ws2812",
-        "humanName": "NeoPixel 24 Ring",
-        "svg": "parts/ws2812-ring-24.svg",
-        "length": 24
+        "humanName": "NeoPixel Grid",
+        "svg": "parts/ws2812-grid.svg",
+        "grid": true
+      },
+      "options": {
+        "rows": {"title": "Rows", "min": 1, "max": 16, "default": 8},
+        "columns": {"title": "Columns", "label": "Cols", "min": 1, "max": 16, "default": 8}
       }
     },
     {
@@ -59,6 +59,78 @@
         "type": "pushbutton",
         "humanName": "Push button",
         "svg": "parts/pushbutton.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "potentiometer",
+        "humanName": "Potentiometer",
+        "svg": "parts/potentiometer.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "photoresistor",
+        "humanName": "Light sensor",
+        "svg": "parts/photoresistor.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "thermistor",
+        "humanName": "Thermistor",
+        "svg": "parts/thermistor.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "joystick",
+        "humanName": "Joystick",
+        "svg": "parts/joystick.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "soilmoisture",
+        "humanName": "Soil moisture",
+        "svg": "parts/soil-moisture.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "pir",
+        "humanName": "Motion sensor (PIR)",
+        "svg": "parts/pir.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "hcsr04",
+        "humanName": "Distance HC-SR04",
+        "svg": "parts/hcsr04.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "bme280",
+        "humanName": "BME280",
+        "svg": "parts/bme280.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "mpu6050",
+        "humanName": "MPU6050",
+        "svg": "parts/mpu6050.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "ssd1306",
+        "humanName": "OLED SSD1306",
+        "svg": "parts/ssd1306.svg",
+        "width": 128,
+        "height": 64
       }
     },
     {
@@ -74,6 +146,48 @@
         "svg": "parts/adafruit-lis3dh.svg"
       },
       "location": "parts/adafruit-lis3dh.json"
+    },
+    {
+      "config": {
+        "type": "buzzer",
+        "humanName": "Buzzer",
+        "svg": "parts/buzzer.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "motor",
+        "humanName": "DC motor",
+        "svg": "parts/motor.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "l9110",
+        "humanName": "Motor driver L9110S",
+        "svg": "parts/l9110.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "stepper",
+        "humanName": "Stepper motor",
+        "svg": "parts/stepper.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "relay",
+        "humanName": "Relay",
+        "svg": "parts/relay.svg"
+      }
+    },
+    {
+      "config": {
+        "type": "lamp",
+        "humanName": "Lamp",
+        "svg": "parts/lamp.svg"
+      }
     },
     {
       "config": {

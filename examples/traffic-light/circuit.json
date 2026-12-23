@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "red", "x": 10, "y": -66, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 0, 0], "current": 0.01}},
+    {"id": "yellow", "x": 10, "y": -55, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 200, 0], "current": 0.01}},
+    {"id": "green", "x": 10, "y": -44, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.D10", "to": "red.anode", "color": "green", "points": [[6, -34], [19, -38], [19, -66]]},
+    {"from": "main.D9", "to": "yellow.anode", "color": "blue", "points": [[8.6, -35], [17, -39], [17, -55]]},
+    {"from": "main.D8", "to": "green.anode", "color": "yellow"},
+    {"from": "red.cathode", "to": "yellow.cathode", "color": "black"},
+    {"from": "yellow.cathode", "to": "green.cathode", "color": "black"},
+    {"from": "main.GND#1", "to": "green.cathode", "color": "black"}
+  ]
+}

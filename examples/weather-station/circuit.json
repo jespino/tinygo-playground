@@ -1,0 +1,17 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -24, "y": 30, "rotation": 180, "config": {"type": "bme280", "humanName": "BME280", "svg": "parts/bme280.svg"}},
+    {"id": "display", "x": 8, "y": 38, "rotation": 0, "config": {"type": "ssd1306", "humanName": "OLED SSD1306", "svg": "parts/ssd1306.svg", "width": 128, "height": 64}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "display.VCC", "color": "red"},
+    {"from": "main.GND#2", "to": "display.GND", "color": "black", "points": [[16, 17], [4, 19]]},
+    {"from": "main.A5", "to": "display.SCL", "color": "green"},
+    {"from": "main.A4", "to": "display.SDA", "color": "blue"},
+    {"from": "display.VCC", "to": "sensor.VCC", "color": "red"},
+    {"from": "display.GND", "to": "sensor.GND", "color": "black"},
+    {"from": "display.SCL", "to": "sensor.SCL", "color": "yellow"},
+    {"from": "display.SDA", "to": "sensor.SDA", "color": "orange"}
+  ]
+}

@@ -119,7 +119,9 @@ class Runner {
   bufferSpeedIndex = 1;
   bufferPinIndex = 2;
   bufferI2CBusStatusIndex = this.bufferPinIndex + 256;
-  bufferLength = this.bufferI2CBusStatusIndex + 32;
+  bufferADCIndex = this.bufferI2CBusStatusIndex + 32;
+  bufferPulseIndex = this.bufferADCIndex + 256;
+  bufferLength = this.bufferPulseIndex + 512;
 
   constructor(postMessage) {
     this.postMessage = (msg) => postMessage(msg);
@@ -142,6 +144,7 @@ class Runner {
 
     this.reinterpretBuf = new DataView(new ArrayBuffer(8));
     this.ws2812Buffers = {};
+    this.pulses = {}; // last received pulse for each pin
     this.simulatorExit = {}; // sentinel error value to raise when exiting
     this.sleeping = false; // whether we're currently in a time.Sleep delay
   }
@@ -302,12 +305,16 @@ class Runner {
           this.addTask();
           this.postMessage({
             type: 'gpio-set',
+            time: this.clock.now(),
             pin: pin,
             high: high ? true : false,
           })
         },
         __tinygo_gpio_get: (pin) => {
           this.waitTasks();
+          if (this.isPulseActive(pin)) {
+            return 1;
+          }
           let state = Atomics.load(this.int32Buffer, this.bufferPinIndex+pin);
           if (state === 1 || state === 3) { // low, pulldown
             return 0;
@@ -323,6 +330,19 @@ class Runner {
             console.warn('unknown pin state:', state);
             return 0; // unknown pin state
           }
+        },
+        __tinygo_adc_read: (pin) => {
+          this.waitTasks();
+          let value = Atomics.load(this.int32Buffer, this.bufferADCIndex+pin);
+          let state = Atomics.load(this.int32Buffer, this.bufferPinIndex+pin);
+          if (value < 0) {
+            console.warn('reading analog value from floating pin ' + pin);
+            return Math.floor(Math.random() * 0x10000);
+          } else if (state === 5) { // pwm
+            // The pin is either high or low at the time of the measurement.
+            return Math.random() * 0xffff < value ? 0xffff : 0;
+          }
+          return value;
         },
         __tinygo_gpio_configure: (pin, mode) => {
           this.addTask();
@@ -489,6 +509,20 @@ class Runner {
         break;
       Atomics.wait(this.int32Buffer, this.bufferMutexIndex, value);
     }
+  }
+
+  // Return whether this pin is high because of a pulse, see MCU.receivePulse.
+  // A pulse starts when the program first looks at it, because messages between
+  // workers are too slow to measure microseconds.
+  isPulseActive(pin) {
+    let count = Atomics.load(this.int32Buffer, this.bufferPulseIndex + pin*2 + 1);
+    let pulse = this.pulses[pin];
+    if (count !== (pulse ? pulse.count : 0)) {
+      let duration = Atomics.load(this.int32Buffer, this.bufferPulseIndex + pin*2) / 1000;
+      pulse = {count: count, end: this.clock.now() + duration};
+      this.pulses[pin] = pulse;
+    }
+    return pulse !== undefined && this.clock.now() < pulse.end;
   }
 
   // Add some text to the terminal output.

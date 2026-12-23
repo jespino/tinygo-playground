@@ -1,5 +1,6 @@
 import { Simulator } from './simulator.js';
 import { boards } from './boards.js';
+import { loadExample, setupExamples } from './examples.js';
 import { Editor } from './resources/editor.bundle.min.js';
 
 // This file controls the entire playground window, except for the output part
@@ -158,6 +159,9 @@ async function setProject(name) {
 
   // Change to the new project state.
   await simulator.setState(project);
+  if (project.name.startsWith('example-') || project.parts.length > 1) {
+    simulator.schematic?.zoomToFit();
+  }
 
   // Load the same project on a reload.
   localStorage.tinygo_playground_projectName = name;
@@ -202,6 +206,12 @@ async function loadProject(name) {
       ],
       wires: [],
     };
+  }
+
+  // Clean example. Changed examples also have a date in the name.
+  let example = name.match(/^example-([a-z0-9-]+)$/);
+  if (example) {
+    return await loadExample(example[1]);
   }
 
   // Load existing project.
@@ -277,8 +287,160 @@ function loadDB() {
   })
 }
 
+// Make the components panel collapsible, and remember whether it is open.
+function setupPartsPanel() {
+  let panel = document.querySelector('.parts-panel');
+  let toggle = panel.querySelector('.parts-toggle');
+  let setOpen = (open) => {
+    panel.classList.toggle('collapsed', !open);
+    toggle.setAttribute('aria-expanded', open);
+    toggle.title = open ? 'Hide components' : 'Show components';
+  };
+  let saved = localStorage.tinygo_playground_partsPanel;
+  setOpen(saved ? saved === 'open' : matchMedia('(min-width: 800px)').matches);
+  toggle.addEventListener('click', () => {
+    let open = panel.classList.contains('collapsed');
+    setOpen(open);
+    localStorage.tinygo_playground_partsPanel = open ? 'open' : 'collapsed';
+  });
+}
+
+// Make the panels resizable by dragging the lines between them. The sizes are
+// remembered in the browser.
+function setupSplitters() {
+  let middle = document.querySelector('#middle');
+  let output = document.querySelector('#output');
+  let partsPanel = document.querySelector('.parts-panel');
+  let panels = document.querySelector('.panels');
+
+  // The direction is 1 when moving right or down makes the panel larger. The
+  // editor width is relative, so that it adapts to the size of the window.
+  let splitters = {
+    editor: {
+      property: '--editor-width',
+      panel: document.querySelector('#editor'),
+      direction: 1,
+      min: 200,
+      max: () => middle.clientWidth - 365,
+      format: size => (size / middle.clientWidth * 100).toFixed(2) + '%',
+    },
+    parts: {
+      property: '--parts-width',
+      panel: partsPanel,
+      direction: -1,
+      min: 124,
+      max: () => output.clientWidth - 220,
+      format: size => Math.round(size) + 'px',
+    },
+    panels: {
+      property: '--panels-height',
+      panel: panels,
+      direction: -1,
+      min: 80,
+      max: () => output.clientHeight - 140,
+      format: size => Math.round(size) + 'px',
+    },
+  };
+
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.tinygo_playground_layout || '{}');
+  } catch (e) {
+    console.warn('could not read the saved layout:', e);
+  }
+
+  for (let [name, splitter] of Object.entries(splitters)) {
+    let element = document.querySelector(`[data-splitter=${name}]`);
+    let vertical = element.getAttribute('aria-orientation') === 'vertical';
+    let getSize = () => vertical ? splitter.panel.offsetWidth : splitter.panel.offsetHeight;
+
+    // Set the CSS value, or go back to the default if there is none.
+    let apply = (value) => {
+      if (value) {
+        middle.style.setProperty(splitter.property, value);
+      } else {
+        middle.style.removeProperty(splitter.property);
+      }
+      saved[name] = value;
+    };
+    let resize = (size) => {
+      apply(splitter.format(Math.max(Math.min(size, splitter.max()), splitter.min)));
+    };
+    let save = () => {
+      localStorage.tinygo_playground_layout = JSON.stringify(saved);
+    };
+    apply(saved[name]);
+
+    let drag = null;
+    let stop = () => {
+      drag = null;
+      element.classList.remove('active');
+      document.body.classList.remove('resizing-columns', 'resizing-rows');
+    };
+    let cancel = () => {
+      if (drag) {
+        apply(drag.value);
+        stop();
+      }
+    };
+    element.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary) {
+        return;
+      }
+      e.stopPropagation(); // keep the selection in the schematic
+      element.setPointerCapture(e.pointerId);
+      element.classList.add('active');
+      document.body.classList.add(vertical ? 'resizing-columns' : 'resizing-rows');
+      drag = {
+        start: vertical ? e.clientX : e.clientY,
+        size: getSize(),
+        value: saved[name],
+      };
+    });
+    element.addEventListener('pointermove', e => {
+      let distance = drag && (vertical ? e.clientX : e.clientY) - drag.start;
+      if (distance) {
+        resize(drag.size + distance * splitter.direction);
+      }
+    });
+    element.addEventListener('pointerup', () => {
+      if (drag) {
+        stop();
+        save();
+      }
+    });
+    element.addEventListener('lostpointercapture', cancel);
+    element.addEventListener('dblclick', () => {
+      apply(undefined);
+      save();
+    });
+    element.addEventListener('keydown', e => {
+      const step = 20; // pixels
+      let keys = vertical ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+      if (e.key === 'Escape' && drag) {
+        cancel();
+      } else if (keys.includes(e.key) && !drag) {
+        let change = e.key === keys[1] ? step : -step;
+        resize(getSize() + change * splitter.direction);
+        save();
+      } else {
+        return;
+      }
+      e.preventDefault();
+    });
+  }
+}
+
 // Initialize the playground.
 document.addEventListener('DOMContentLoaded', async function(e) {
+  setupPartsPanel();
+  setupSplitters();
+
+  setupExamples({
+    open: setProject,
+    getProjectName: () => project?.name,
+  });
+
   // Create the editor.
   editor = new Editor(document.getElementById("editor"));
 
@@ -296,5 +458,8 @@ document.addEventListener('DOMContentLoaded', async function(e) {
 
   // Load the current default project.
   // This updates the target, which will start a compilation in the background.
-  setProject(localStorage.tinygo_playground_projectName || defaultProjectName);
+  setProject(localStorage.tinygo_playground_projectName || defaultProjectName).catch(e => {
+    console.error('failed to load project:', e);
+    setProject(defaultProjectName);
+  });
 })

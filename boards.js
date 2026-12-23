@@ -213,6 +213,12 @@ const boards = {
 		compiler: 'tinygo',
 		code: exampleBlinky1,
 	},
+	'digispark': {
+		humanName: 'Digispark',
+		location: 'parts/digispark.json',
+		compiler: 'tinygo',
+		code: exampleBlinky1,
+	},
 	'gopher-badge': {
 		humanName: 'Gopher Badge',
 		location: 'parts/gopher-badge.json',

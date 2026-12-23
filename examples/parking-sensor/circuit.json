@@ -1,0 +1,17 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -6, "y": -32, "rotation": 0, "config": {"type": "hcsr04", "humanName": "Distance HC-SR04", "svg": "parts/hcsr04.svg"}, "values": {"distance": 60}},
+    {"id": "stick", "x": -8, "y": 28, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel 8 Stick", "svg": "parts/ws2812-stick-8.svg", "length": 8}},
+    {"id": "buzzer", "x": 34, "y": 34, "rotation": 180, "config": {"type": "buzzer", "humanName": "Buzzer", "svg": "parts/buzzer.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red"},
+    {"from": "main.GP27", "to": "sensor.TRIG", "color": "green"},
+    {"from": "main.GP26", "to": "sensor.ECHO", "color": "blue"},
+    {"from": "main.GND#3", "to": "sensor.GND", "color": "black"},
+    {"from": "main.GP2", "to": "stick.din", "color": "yellow"},
+    {"from": "main.GP15", "to": "buzzer.SIG", "color": "orange"},
+    {"from": "main.GND#8", "to": "buzzer.GND", "color": "black"}
+  ]
+}

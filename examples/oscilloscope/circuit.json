@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "joystick", "x": -14, "y": -38, "rotation": 0, "config": {"type": "joystick", "humanName": "Joystick", "svg": "parts/joystick.svg"}},
+    {"id": "display", "location": "parts/st7789-breakout.json", "x": 50, "y": 14, "rotation": 0}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "joystick.VCC", "color": "red"},
+    {"from": "main.GND#1", "to": "joystick.GND", "color": "black"},
+    {"from": "main.GP26", "to": "joystick.VRX", "color": "green"},
+    {"from": "main.GP27", "to": "joystick.VRY", "color": "blue"},
+    {"from": "main.GND#4", "to": "display.GND", "color": "black"},
+    {"from": "main.3V3", "to": "display.VCC", "color": "red", "points": [[-13, -17], [45, -17]]},
+    {"from": "main.GP18", "to": "display.sck", "color": "yellow", "points": [[17, -20], [48, -20]]},
+    {"from": "main.GP19", "to": "display.sdi", "color": "orange", "points": [[15, -23], [50, -23]]},
+    {"from": "main.GP20", "to": "display.reset", "color": "purple", "points": [[12, -26], [53, -26]]},
+    {"from": "main.GP21", "to": "display.dc", "color": "white", "points": [[10, -29], [55, -29]]}
+  ]
+}

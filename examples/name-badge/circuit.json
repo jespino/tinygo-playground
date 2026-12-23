@@ -1,0 +1,6 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/gopher-badge.json", "x": 0, "y": 0, "rotation": 0}
+  ],
+  "wires": []
+}

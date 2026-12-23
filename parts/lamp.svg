@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Small light bulb in a socket -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 22 38" width="22mm" height="38mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="lamp-pcb" x2="1" y2="1"><stop offset="0" stop-color="#333"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <linearGradient id="lamp-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="lamp-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="lamp-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="lamp-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#lamp-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="lamp-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#lamp-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+    <radialGradient id="lamp-glow"><stop stop-color="#ffd76a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc233" stop-opacity=".45"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lamp-glass" cx=".38" cy=".32"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#e6edf0" stop-opacity=".75"/><stop offset="1" stop-color="#b4c0c5" stop-opacity=".8"/></radialGradient>
+  </defs>
+
+  <!-- glass -->
+  <path id="lamp-bulb" d="M 7.6,21 C 7.6,17.5 3.4,15.6 3.4,9.4 A 7.6 7.6 0 0 1 18.6,9.4 C 18.6,15.6 14.4,17.5 14.4,21 Z" fill="url(#lamp-glass)" stroke="#8c999e" stroke-width=".25"/>
+  <path d="M 9.6,21 V 13 M 12.4,21 V 13" stroke="#7a8286" stroke-width=".3"/>
+  <path d="M 8.4,11.4 L 9.6,13 L 10.3,11.2 L 11,13 L 11.7,11.2 L 12.4,13 L 13.6,11.4" fill="none" stroke="#8a5a1c" stroke-width=".35"/>
+  <g pointer-events="none" style="opacity: var(--brightness, 0)">
+    <path d="M 7.6,21 C 7.6,17.5 3.4,15.6 3.4,9.4 A 7.6 7.6 0 0 1 18.6,9.4 C 18.6,15.6 14.4,17.5 14.4,21 Z" fill="#ffe17a" opacity=".75"/>
+    <circle cx="11" cy="11" r="11" fill="url(#lamp-glow)"/>
+    <path d="M 8.4,11.4 L 9.6,13 L 10.3,11.2 L 11,13 L 11.7,11.2 L 12.4,13 L 13.6,11.4" fill="none" stroke="#fffbe8" stroke-width=".7"/>
+  </g>
+  <!-- socket -->
+  <rect x="7.2" y="21" width="7.6" height="4.6" fill="url(#lamp-metal)" stroke="#6d7275" stroke-width=".2"/>
+  <path d="M 7.2,22.5 H 14.8 M 7.2,24 H 14.8" stroke="#73797d" stroke-width=".3"/>
+  <rect x="4.6" y="25.4" width="12.8" height="7" rx="1" fill="url(#lamp-chip)" stroke="#0c0c0d" stroke-width=".2"/>
+  <path d="M 8.4,32.4 V 35 M 13.6,32.4 V 35" stroke="#b9bdc0" stroke-width=".8"/>
+  <g data-pin="A" transform="translate(6.9, 34.5)">
+    <rect x=".5" y=".2" width="2" height="2.6" rx=".3" fill="#d9a84a" stroke="#8a6420" stroke-width=".15"/>
+    <circle cx="1.5" cy="1.5" r=".5" fill="#3a2a0c"/>
+    <rect class="area" width="3" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="B" transform="translate(12.1, 34.5)">
+    <rect x=".5" y=".2" width="2" height="2.6" rx=".3" fill="#d9a84a" stroke="#8a6420" stroke-width=".15"/>
+    <circle cx="1.5" cy="1.5" r=".5" fill="#3a2a0c"/>
+    <rect class="area" width="3" height="3" fill="transparent"/>
+  </g>
+</svg>

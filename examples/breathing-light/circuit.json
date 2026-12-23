@@ -1,0 +1,10 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "led", "x": 21, "y": 28, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [40, 110, 255], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.GP15", "to": "led.anode", "color": "green"},
+    {"from": "main.GND#8", "to": "led.cathode", "color": "black"}
+  ]
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Temperature sensor module: a 10k NTC thermistor to VCC and a 10k resistor to GND -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 15 21" width="15mm" height="21mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="ntc-pcb" x2="1" y2="1"><stop offset="0" stop-color="#34383b"/><stop offset="1" stop-color="#121415"/></linearGradient>
+    <linearGradient id="ntc-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="ntc-tin" x2="1" y2="1"><stop offset="0" stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <radialGradient id="ntc-bead" cx=".35" cy=".3"><stop stop-color="#5a6063"/><stop offset="1" stop-color="#1b1d1f"/></radialGradient>
+    <linearGradient id="ntc-lead" gradientUnits="userSpaceOnUse" y1="1" y2="4"><stop stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#ntc-pcb)" fill-rule="evenodd" stroke="#050505" stroke-width=".12" d="
+    M 1,0 H 14 A 1 1 0 0 1 15,1 V 20 A 1 1 0 0 1 14,21 H 1 A 1 1 0 0 1 0,20 V 1 A 1 1 0 0 1 1,0 Z
+    M 1,11.5 A 1.1 1.1 0 1 0 3.2,11.5 A 1.1 1.1 0 1 0 1,11.5 Z
+    M 11.8,11.5 A 1.1 1.1 0 1 0 14,11.5 A 1.1 1.1 0 1 0 11.8,11.5 Z"/>
+
+  <!-- traces -->
+  <path d="M 5.6,9 V 11 L 4.96,12.4 V 17 M 9.4,9 V 12.6 L 7.5,14.4 V 17 M 9.1,12.9 H 10 V 17" fill="none" stroke="#5b6064" stroke-width=".25"/>
+
+  <!-- 10k resistor -->
+  <g transform="translate(8.6, 12.9)">
+    <rect x="-1" y="-.6" width="2" height="1.2" fill="url(#ntc-tin)"/>
+    <rect x="-.6" y="-.6" width="1.2" height="1.2" fill="#17181a"/>
+    <text y=".28" font-size=".75" text-anchor="middle" fill="#d8dadb" font-family="sans-serif">103</text>
+  </g>
+
+  <!-- thermistor -->
+  <g transform="translate(7.5, 5)">
+    <path d="M -.9,1 L -1.9,4 M .9,1 L 1.9,4" stroke="url(#ntc-lead)" stroke-width=".4"/>
+    <circle r="2.1" fill="url(#ntc-bead)" stroke="#0a0b0b" stroke-width=".12"/>
+    <circle r="2.1" style="fill: #ff3b1f; opacity: calc(var(--control-temperature, 0) * 0.55)"/>
+    <text y=".45" font-size="1.2" text-anchor="middle" fill="#dfe3e4" font-family="sans-serif">103</text>
+  </g>
+
+  <!-- printed text -->
+  <g font-family="sans-serif" font-size="1.25" text-anchor="middle" fill="#f4f4f0" pointer-events="none">
+    <text x="4.96" y="16.6">VCC</text>
+    <text x="7.5" y="16.6">S</text>
+    <text x="10.04" y="16.6">GND</text>
+  </g>
+
+  <!-- pins -->
+  <g data-pin="VCC" transform="translate(3.69, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ntc-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="SIG" transform="translate(6.23, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ntc-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="GND" transform="translate(8.77, 17.3)">
+    <circle cx="1.27" cy="1.5" r="0.95" fill="url(#ntc-gold)"/>
+    <circle cx="1.27" cy="1.5" r="0.5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="3" fill="transparent"/>
+  </g>
+</svg>

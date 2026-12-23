@@ -57,6 +57,12 @@
             "humanName": "Display (st7789)",
             "width": 240,
             "height": 240
+        },
+        {
+            "id": "button",
+            "type": "pushbutton",
+            "key": "B",
+            "humanName": "Side button"
         }
     ],
     "wires": [
@@ -67,6 +73,8 @@
         {"from": "mcu.P0_03", "to": "display.sdi"},
         {"from": "mcu.P0_25", "to": "display.cs"},
         {"from": "mcu.P0_18", "to": "display.dc"},
-        {"from": "mcu.P0_26", "to": "display.reset"}
+        {"from": "mcu.P0_26", "to": "display.reset"},
+        {"from": "mcu.P0_13", "to": "button.A"},
+        {"from": "mcu.P0_15", "to": "button.B"}
     ]
 }

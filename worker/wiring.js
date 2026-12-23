@@ -43,6 +43,12 @@ class Net {
           console.warn('short!'); // TODO: same here
         }
         state = 'high';
+      } else if (pin.state === 'analog') {
+        // This is weaker than an output pin, but stronger than a pullup.
+        if (state === 'floating' || state === 'pullup' || state === 'pulldown') {
+          state = 'analog';
+          extra = {level: pin.level};
+        }
       } else if (pin.state === 'pullup') {
         if (state === 'pulldown') {
           console.warn('pulldown+pullup, reverting back to floating');
@@ -89,16 +95,48 @@ class Net {
     }
   }
 
+  // isDrivenByMCU returns whether the power comes from an output pin of a
+  // microcontroller, which is too weak for motors and similar parts.
+  isDrivenByMCU() {
+    let nets = new Set([this]);
+    for (let net of nets) {
+      for (let pin of net.pins) {
+        if (pin.part instanceof MCU && (pin.isOutput() || pin.state === 'pwm')) {
+          return true;
+        }
+        if (pin.state === 'connected') {
+          nets.add(pin.connected.net);
+        }
+      }
+    }
+    return false;
+  }
+
   // isHigh returns whether this pin is currently pulled high. It returns false
   // for floating pins. Used for digital inputs.
   isHigh() {
-    return this.state === 'high' || this.state === 'pullup';
+    return this.state === 'high' || this.state === 'pullup' || (this.state === 'analog' && this.extra.level >= 0.5);
   }
 
   // isLow returns whether this pin is currently pulled low. It returns false
   // for floating pins. Used for digital inputs.
   isLow() {
-    return this.state === 'low' || this.state === 'pulldown';
+    return this.state === 'low' || this.state === 'pulldown' || (this.state === 'analog' && this.extra.level < 0.5);
+  }
+
+  // getLevel returns the voltage of this net as a number between 0 (ground) and
+  // 1 (the supply voltage), or null if it is floating.
+  getLevel() {
+    if (this.state === 'analog') {
+      return this.extra.level;
+    } else if (this.state === 'pwm') {
+      return this.extra.dutyCycle;
+    } else if (this.isHigh()) {
+      return 1;
+    } else if (this.isLow()) {
+      return 0;
+    }
+    return null;
   }
 
   // isSource returns whether this pin is a source of current (such as VCC or a
@@ -122,6 +160,7 @@ class Schematic {
     this.needsContinuousUpdates = new Set();
     this.powerUpdate = null;
     this.powerTabVisible = powerTabVisible;
+    this.time = 0; // when the program last changed a pin, in milliseconds
     // Don't send an update before the UI has requested an update. The UI will
     // request an update on load. The way this is implemented is by setting
     // hasUpdate to true at the beginning.
@@ -148,6 +187,24 @@ class Schematic {
       return new MCU(this, part);
     if (part.type === 'pushbutton')
       return new Button(this, part);
+    if (part.type === 'potentiometer')
+      return new Potentiometer(this, part);
+    if (part.type === 'photoresistor')
+      return new Photoresistor(this, part);
+    if (part.type === 'thermistor')
+      return new Thermistor(this, part);
+    if (part.type === 'soilmoisture')
+      return new SoilMoisture(this, part);
+    if (part.type === 'joystick')
+      return new Joystick(this, part);
+    if (part.type === 'pir')
+      return new PIR(this, part);
+    if (part.type === 'hcsr04')
+      return new HCSR04(this, part);
+    if (part.type === 'bme280')
+      return new BME280(this, part);
+    if (part.type === 'mpu6050')
+      return new MPU6050(this, part);
     if (part.type === 'led')
       return new LED(this, part);
     if (part.type === 'rgbled')
@@ -162,6 +219,20 @@ class Schematic {
       return new ST7789(this, part);
     if (part.type === 'servo')
       return new Servo(this, part);
+    if (part.type === 'buzzer')
+      return new Buzzer(this, part);
+    if (part.type === 'ssd1306')
+      return new SSD1306(this, part);
+    if (part.type === 'l9110')
+      return new L9110(this, part);
+    if (part.type === 'motor')
+      return new Motor(this, part);
+    if (part.type === 'stepper')
+      return new Stepper(this, part);
+    if (part.type === 'relay')
+      return new Relay(this, part);
+    if (part.type === 'lamp')
+      return new Lamp(this, part);
     console.error('part: ' + part.type);
     throw 'unknown part';
   }
@@ -236,7 +307,7 @@ class Schematic {
     // Notify the changed state, if the pin changed state.
     for (let net of updatedNets) {
       for (let pin of net.pins) {
-        if (net.state !== oldPinStates[pin.id]) {
+        if (net.state !== oldPinStates[pin.id] || net.state === 'analog' || net.state === 'pwm') {
           pin.notifyPart();
         }
       }
@@ -431,17 +502,17 @@ class SPIBus {
         r = value;
       }
     }
-    if (typeof value !== 'number') {
-      if (this.sdi.net.isLow()) {
+    if (typeof r !== 'number') {
+      if (this.sdi?.net.isLow()) {
         r = 0x00;
-      } else if (this.sdi.net.isHigh()) {
+      } else if (this.sdi?.net.isHigh()) {
         r = 0xff;
       } else {
         // All connected devices (if any) are floating, so return a random
         // value to simulate the real world somewhat.
-        // Note that Math.rand() will never return 1, so the value below will
+        // Note that Math.random() will never return 1, so the value below will
         // always be in the 0..255 range.
-        r = Math.floor(Math.rand() * 256);
+        r = Math.floor(Math.random() * 256);
       }
     }
     return r;
@@ -477,7 +548,7 @@ class I2CBus {
         continue;
       totalDevices++;
       // TODO: also check SDA pin
-      if (pin.part.hasI2CAddress(address)) {
+      if (pin.part.hasI2CAddress(address, this)) {
         devices.push(pin.part);
       }
     }
@@ -498,11 +569,18 @@ class I2CBus {
 // A PWM instance simulates a single PWM/timer peripheral as commonly exists on
 // microcontrollers.
 class PWMInstance {
+  constructor() {
+    this.channels = new Map();
+  }
+
+  // Set the frequency and top value. This doesn't affect which pins are used.
   configure(instance, frequency, top) {
     this.instance = instance;
     this.frequency = frequency;
     this.top = top;
-    this.channels = new Map();
+    for (let ch of this.channels.values()) {
+      this.#updatePins(ch);
+    }
   }
 
   // Configure a channel to use the given pin.

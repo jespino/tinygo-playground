@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- GY-521 breakout board with an MPU6050 accelerometer and gyroscope -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 21.2 16.4" width="21.2mm" height="16.4mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="mpu6050-pcb" x2="1" y2="1"><stop offset="0" stop-color="#2f66c4"/><stop offset="1" stop-color="#173c86"/></linearGradient>
+    <linearGradient id="mpu6050-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="mpu6050-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="mpu6050-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="mpu6050-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#mpu6050-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="mpu6050-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#mpu6050-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#mpu6050-pcb)" fill-rule="evenodd" stroke="#0e2656" stroke-width=".12" d="
+    M 0.4,0 H 20.8 A 0.4 0.4 0 0 1 21.2,0.4 V 15.999999999999998 A 0.4 0.4 0 0 1 20.8,16.4 H 0.4 A 0.4 0.4 0 0 1 0,15.999999999999998 V 0.4 A 0.4 0.4 0 0 1 0.4,0 Z
+    M 1.10,2.6 A 1.5 1.5 0 1 0 4.10,2.6 A 1.5 1.5 0 1 0 1.10,2.6 Z
+    M 17.10,2.6 A 1.5 1.5 0 1 0 20.10,2.6 A 1.5 1.5 0 1 0 17.10,2.6 Z"/>
+
+  <g transform="translate(10.6, 6.8)">
+    <rect x="-2.0" y="-2.0" width="4" height="4" rx=".12" fill="url(#mpu6050-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <text y="0.39" font-size="1.1" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">MPU</text>
+  </g>
+  <g transform="translate(4.4, 7.6)">
+    <path d="M -0.40,-1.85 V 1.85 M 0.40,-1.85 V 1.85" stroke="#d5d5cf" stroke-width=".3"/>
+    <rect x="-0.8" y="-1.45" width="1.6" height="2.9" rx=".12" fill="url(#mpu6050-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <text y="0.28" font-size="0.8" text-anchor="middle" fill="#a9adb0" font-family="sans-serif"></text>
+  </g>
+  <!-- resistors and capacitors -->
+  <g>
+    <use href="#mpu6050-r" transform="translate(14.6, 5.4) rotate(90)"/>
+    <use href="#mpu6050-r" transform="translate(16.2, 5.4) rotate(90)"/>
+    <use href="#mpu6050-r" transform="translate(14.6, 8.4) rotate(90)"/>
+    <use href="#mpu6050-c" transform="translate(7, 5.6) rotate(90)"/>
+    <use href="#mpu6050-c" transform="translate(7, 8.4) rotate(90)"/>
+    <use href="#mpu6050-c" transform="translate(16.2, 8.4) rotate(90)"/>
+  </g>
+  <!-- directions of the axes -->
+  <g fill="none" stroke="#fff" stroke-width=".2" pointer-events="none">
+    <path d="M 8.6,3.6 H 12.4 L 11.8,3.2 M 12.4,3.6 L 11.8,4"/>
+  </g>
+  <text x="13.4" y="4" font-size="1.1" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">X</text>
+  <text x="10.6" y="2.4" font-size="1.4" font-weight="bold" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">GY-521</text>
+
+  <!-- pins -->
+  <g data-pin="VCC" transform="translate(0.44, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="GND" transform="translate(2.98, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SCL" transform="translate(5.52, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SDA" transform="translate(8.06, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="XDA" transform="translate(10.60, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="XCL" transform="translate(13.14, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="AD0" transform="translate(15.68, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="INT" transform="translate(18.22, 13.53)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#mpu6050-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g font-family="sans-serif" font-size="1" text-anchor="middle" fill="#f4f4f0" pointer-events="none">
+    <text x="1.71" y="13">VCC</text>
+    <text x="4.25" y="13">GND</text>
+    <text x="6.79" y="13">SCL</text>
+    <text x="9.33" y="13">SDA</text>
+    <text x="11.87" y="13">XDA</text>
+    <text x="14.41" y="13">XCL</text>
+    <text x="16.95" y="13">AD0</text>
+    <text x="19.49" y="13">INT</text>
+  </g>
+</svg>

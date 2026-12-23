@@ -1,0 +1,17 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-uno.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "motor", "x": 26, "y": -66, "rotation": 0, "config": {"type": "stepper", "humanName": "Stepper motor", "svg": "parts/stepper.svg"}},
+    {"id": "button", "x": 44, "y": -34, "rotation": 0, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}}
+  ],
+  "wires": [
+    {"from": "main.D11", "to": "motor.IN1", "color": "green"},
+    {"from": "main.D10", "to": "motor.IN2", "color": "blue"},
+    {"from": "main.D9", "to": "motor.IN3", "color": "yellow"},
+    {"from": "main.D8", "to": "motor.IN4", "color": "orange"},
+    {"from": "main.5V", "to": "motor.VCC", "color": "red", "points": [[8, 34], [-44, 34], [-44, -40], [11, -40]]},
+    {"from": "main.GND#1", "to": "motor.GND", "color": "black", "points": [[-5, -37], [9, -37]]},
+    {"from": "main.D2", "to": "button.A", "color": "purple"},
+    {"from": "main.GND#1", "to": "button.B", "color": "black", "points": [[-5, -30], [30, -30], [48, -26]]}
+  ]
+}

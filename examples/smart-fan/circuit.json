@@ -1,0 +1,20 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/xiao-esp32s3.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -36, "y": 4, "rotation": 270, "config": {"type": "bme280", "humanName": "BME280", "svg": "parts/bme280.svg"}, "values": {"temperature": 28}},
+    {"id": "driver", "x": 40, "y": 8, "rotation": 90, "config": {"type": "l9110", "humanName": "Motor driver L9110S", "svg": "parts/l9110.svg"}},
+    {"id": "fan", "x": 96, "y": 16, "rotation": 180, "config": {"type": "motor", "humanName": "DC motor", "svg": "parts/motor.svg"}}
+  ],
+  "wires": [
+    {"from": "main.D4", "to": "sensor.SDA", "color": "green"},
+    {"from": "main.D5", "to": "sensor.SCL", "color": "blue"},
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red", "points": [[14, -2], [14, 16], [-24, 16]]},
+    {"from": "main.GND#1", "to": "sensor.GND", "color": "black", "points": [[17, -4], [17, 19], [-22, 19], [-22, 5]]},
+    {"from": "main.D10", "to": "driver.A-IA", "color": "yellow"},
+    {"from": "main.D9", "to": "driver.A-IB", "color": "orange"},
+    {"from": "main.5V", "to": "driver.VCC", "color": "red"},
+    {"from": "main.GND#1", "to": "driver.GND", "color": "black"},
+    {"from": "driver.OA1", "to": "fan.B", "color": "purple"},
+    {"from": "driver.OA2", "to": "fan.A", "color": "white"}
+  ]
+}

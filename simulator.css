@@ -78,6 +78,8 @@ body:not(.vscode) {
     right: 0;
     top: 1px;
     z-index: 1;
+    display: flex;
+    gap: 4px;
 }
 .simulator .schematic-button {
     display: inline-block;
@@ -103,6 +105,15 @@ body:not(.vscode) {
     width: 24px;
     padding-bottom: 2px;
 }
+.simulator .schematic-button-sound {
+    display: grid;
+    place-items: center;
+}
+.simulator .schematic-button-sound[hidden],
+.simulator .schematic-button-sound.muted .sound-on,
+.simulator .schematic-button-sound:not(.muted) .sound-off {
+    display: none;
+}
 .simulator.paused .button-img-pause,
 .simulator:not(.paused) .button-img-play {
     display: none; /* hide the other button image */
@@ -115,43 +126,186 @@ body:not(.vscode) {
 .simulator .board-container > .background {
     fill: transparent;
 }
+.simulator .board-container:hover > .background {
+    outline: 1px solid color-mix(in srgb, var(--selection-color, #0078d4) 45%, transparent);
+    outline-offset: 3px;
+}
 .simulator .board-container.selected > .background {
-    outline: 1.7px dashed gray;
+    outline: 1.7px dashed var(--selection-color, #0078d4);
+    outline-offset: 3px;
 }
 .simulator.compiling .board-container {
     pointer-events: none;
 }
 
 .simulator .pin-hover-dot {
-    r: 1px; /* actually: 1mm */
-    fill: #080;
+    r: 0.9px; /* actually: 0.9mm */
+    fill: #12b35a;
+    stroke: #fff;
+    stroke-width: 0.3px;
+    pointer-events: none;
 }
-.simulator [data-pin]:not(:hover) .pin-hover-dot {
+.simulator [data-pin]:not(:hover, .wire-source, .wire-target) .pin-hover-dot {
     visibility: hidden;
+}
+.simulator .wire-target .pin-hover-dot {
+    r: 1.3px;
+}
+.simulator.wire-invalid .wire-target .pin-hover-dot {
+    fill: #d92d2d;
 }
 
 .simulator .hover-connection {
     filter: brightness(1.4);
 }
 
-.simulator .wire {
-    stroke: #008800;
-    stroke-width: 1mm;
+.simulator .wire path {
+    fill: none;
     stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
 }
-.simulator .wire:hover {
-    stroke-width: 1.5mm;
+.simulator .wire-edge {
+    stroke: var(--wire-edge, rgba(0, 0, 0, 0.45));
+    stroke-width: calc(max(1.6px, 0.95mm * var(--schematic-scale, 1)) + 1.2px);
 }
-.simulator .wire.selected {
-    stroke: #009900;
-    stroke-width: 1.5mm;
+.simulator .wire-body {
+    stroke: var(--wire-color);
+    stroke-width: max(1.6px, 0.95mm * var(--schematic-scale, 1));
 }
-.simulator.adding-wire .wire {
+.simulator .wire-shine {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: calc(0.25mm * var(--schematic-scale, 1));
+}
+.simulator .wire-end {
+    r: max(1.6px, 0.75mm * var(--schematic-scale, 1));
+    fill: var(--wire-color);
+    stroke: var(--wire-edge, rgba(0, 0, 0, 0.45));
+    stroke-width: 0.6px;
+    pointer-events: none;
+}
+.simulator .wire .wire-hit {
+    stroke: transparent;
+    stroke-linecap: butt; /* don't cover the pins */
+    stroke-width: max(10px, 1.2mm * var(--schematic-scale, 1));
+    pointer-events: stroke;
+}
+.simulator .wire:hover .wire-edge {
+    stroke-width: calc(max(1.6px, 0.95mm * var(--schematic-scale, 1)) + 4px);
+}
+.simulator .wire.selected .wire-edge {
+    stroke: var(--selection-color, #0078d4);
+    stroke-width: calc(max(1.6px, 0.95mm * var(--schematic-scale, 1)) + 4px);
+}
+.simulator .wire.replaced {
+    opacity: 0.25;
+}
+.simulator .wire-handle {
+    r: 5px;
+    fill: #fff;
+    stroke: var(--selection-color, #0078d4);
+    stroke-width: 2px;
+}
+.simulator .wire-handle:hover {
+    r: 6.5px;
+}
+.simulator.adding-wire .wire .wire-hit,
+.simulator.over-control .wire .wire-hit,
+.simulator.compiling .wire .wire-hit,
+.simulator.compiling .wire-handle {
     /* ignore clicks on other wires (they only get in the way) */
     pointer-events: none;
 }
-.simulator.compiling .wire {
-    pointer-events: none;
+
+.simulator .marquee-area {
+    fill: var(--selection-color, #0078d4);
+    fill-opacity: 0.12;
+    stroke: var(--selection-color, #0078d4);
+}
+
+/* Sliders for the selected sensor */
+.simulator .part-controls {
+    position: absolute;
+    z-index: 0; /* below the buttons */
+    border: 1px solid var(--vscode-editorHoverWidget-border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--vscode-editorHoverWidget-foreground);
+    background: var(--vscode-editorHoverWidget-background);
+    box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+    display: grid;
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    gap: 4px 8px;
+    white-space: nowrap;
+}
+.simulator .part-controls[hidden] {
+    display: none;
+}
+.simulator.compiling .part-controls,
+.simulator .part-controls.out-of-view {
+    visibility: hidden; /* keeps its size, which is needed to position it */
+}
+.simulator .part-controls label {
+    display: contents;
+}
+.simulator .part-controls input {
+    width: 100px;
+    margin: 0;
+    accent-color: var(--selection-color, #0078d4);
+}
+.simulator .part-controls output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mouse cursors, to show what clicking or dragging does */
+
+.simulator .schematic {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.simulator.can-pan .schematic {
+    cursor: grab;
+}
+.simulator .board-container {
+    cursor: move;
+    touch-action: none;
+}
+.simulator [data-clickarea] {
+    cursor: pointer;
+}
+.simulator [data-knob],
+.simulator [data-stick] {
+    cursor: grab;
+}
+.simulator [data-pin] {
+    cursor: crosshair;
+}
+.simulator .wire {
+    cursor: pointer;
+    touch-action: none;
+}
+.simulator .wire-handle {
+    cursor: grab;
+    touch-action: none;
+}
+.simulator.adding-wire .schematic,
+.simulator.adding-wire .schematic *,
+.simulator.marquee .schematic,
+.simulator.marquee .schematic * {
+    cursor: crosshair;
+}
+.simulator.wire-invalid .schematic,
+.simulator.wire-invalid .schematic * {
+    cursor: not-allowed;
+}
+.simulator.panning .schematic,
+.simulator.panning .schematic *,
+.simulator.moving .schematic,
+.simulator.moving .schematic * {
+    cursor: grabbing;
 }
 
 /* Tooltip for pin names */

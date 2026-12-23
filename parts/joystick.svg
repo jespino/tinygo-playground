@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- KY-023 joystick module, seen from the front -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 26 34" width="26mm" height="34mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="joystick-pcb" x2="1" y2="1"><stop offset="0" stop-color="#34383b"/><stop offset="1" stop-color="#121415"/></linearGradient>
+    <linearGradient id="joystick-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="joystick-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="joystick-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="joystick-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#joystick-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="joystick-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#joystick-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+    <radialGradient id="joystick-cap" cx=".4" cy=".35"><stop stop-color="#5a5e61"/><stop offset=".55" stop-color="#2d2f31"/><stop offset="1" stop-color="#101112"/></radialGradient>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#joystick-pcb)" fill-rule="evenodd" stroke="#050505" stroke-width=".12" d="
+    M 0.8,0 H 25.2 A 0.8 0.8 0 0 1 26,0.8 V 33.2 A 0.8 0.8 0 0 1 25.2,34 H 0.8 A 0.8 0.8 0 0 1 0,33.2 V 0.8 A 0.8 0.8 0 0 1 0.8,0 Z
+    M 1.20,2.6 A 1.4 1.4 0 1 0 4.00,2.6 A 1.4 1.4 0 1 0 1.20,2.6 Z
+    M 22.00,2.6 A 1.4 1.4 0 1 0 24.80,2.6 A 1.4 1.4 0 1 0 22.00,2.6 Z
+    M 1.20,27.4 A 1.4 1.4 0 1 0 4.00,27.4 A 1.4 1.4 0 1 0 1.20,27.4 Z
+    M 22.00,27.4 A 1.4 1.4 0 1 0 24.80,27.4 A 1.4 1.4 0 1 0 22.00,27.4 Z"/>
+
+  <!-- metal frame with the two potentiometers -->
+  <rect x="4.6" y="6.6" width="16.8" height="16.8" rx=".8" fill="url(#joystick-metal)" stroke="#6d7275" stroke-width=".2"/>
+  <rect x="21.4" y="10" width="2.4" height="10" rx=".4" fill="#2f7f49" stroke="#174427" stroke-width=".15"/>
+  <rect x="8" y="23.4" width="10" height="2.4" rx=".4" fill="#2f7f49" stroke="#174427" stroke-width=".15"/>
+  <circle cx="13" cy="15" r="7.4" fill="#1a1b1c"/>
+
+  <!-- stick -->
+  <g transform="translate(13, 15)">
+    <g data-stick="" style="transform: translate(calc(var(--control-x, 0.5) * 6px - 3px), calc(3px - var(--control-y, 0.5) * 6px))">
+      <title>Drag to move, click to press</title>
+      <circle r="7.4" fill="url(#joystick-cap)" stroke="#060606" stroke-width=".2"/>
+      <circle r="4.6" fill="none" stroke="#6b6f72" stroke-width=".3" opacity=".7"/>
+      <circle r="7.4" style="fill: #fff; opacity: calc(var(--pressed, 0) * .25)"/>
+    </g>
+  </g>
+
+  <!-- pins -->
+  <g data-pin="GND" transform="translate(6.65, 31.03)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#joystick-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VCC" transform="translate(9.19, 31.03)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#joystick-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VRX" transform="translate(11.73, 31.03)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#joystick-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VRY" transform="translate(14.27, 31.03)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#joystick-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SW" transform="translate(16.81, 31.03)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#joystick-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g font-family="sans-serif" font-size=".92" text-anchor="middle" fill="#f4f4f0" pointer-events="none">
+    <text x="7.92" y="30.5">GND</text>
+    <text x="10.46" y="30.5">VCC</text>
+    <text x="13.00" y="30.5">VRx</text>
+    <text x="15.54" y="30.5">VRy</text>
+    <text x="18.08" y="30.5">SW</text>
+  </g>
+</svg>

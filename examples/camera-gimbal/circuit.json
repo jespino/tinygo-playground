@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": -24, "y": 32, "rotation": 180, "config": {"type": "mpu6050", "humanName": "MPU6050", "svg": "parts/mpu6050.svg"}},
+    {"id": "roll", "x": 14, "y": 34, "rotation": 0, "config": {"type": "servo", "humanName": "Servo SG90", "svg": "parts/servo-sg90.svg"}},
+    {"id": "pitch", "x": 14, "y": 62, "rotation": 0, "config": {"type": "servo", "humanName": "Servo SG90", "svg": "parts/servo-sg90.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "sensor.VCC", "color": "red", "points": [[-13, -15], [-31, -15], [-31, 18], [-15, 18]]},
+    {"from": "main.GND#5", "to": "sensor.GND", "color": "black"},
+    {"from": "main.GP5", "to": "sensor.SCL", "color": "green"},
+    {"from": "main.GP4", "to": "sensor.SDA", "color": "blue"},
+    {"from": "main.GP14", "to": "roll.control", "color": "yellow"},
+    {"from": "main.GP15", "to": "pitch.control", "color": "orange", "points": [[40, 14], [40, 68]]}
+  ]
+}

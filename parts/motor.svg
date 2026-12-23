@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- "TT" motor with a gearbox and a small wheel -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 62 30" width="62mm" height="30mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="motor-pcb" x2="1" y2="1"><stop offset="0" stop-color="#ffd23c"/><stop offset="1" stop-color="#e0a100"/></linearGradient>
+    <linearGradient id="motor-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="motor-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="motor-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="motor-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#motor-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="motor-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#motor-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+  </defs>
+
+  <!-- motor -->
+  <rect x="38" y="6" width="14" height="18" rx="2.5" fill="url(#motor-metal)" stroke="#6d7275" stroke-width=".25"/>
+  <rect x="50.5" y="7" width="3.5" height="16" rx=".8" fill="#f3f3ee" stroke="#a5a8a4" stroke-width=".2"/>
+  <!-- wires -->
+  <path d="M 54,11 H 58.5" stroke="#c22f27" stroke-width="1"/>
+  <path d="M 54,19 H 58.5" stroke="#26282a" stroke-width="1"/>
+  <!-- gearbox -->
+  <path d="M 3,4.5 H 36 L 40,7 V 23 L 36,25.5 H 3 A 2 2 0 0 1 1,23.5 V 6.5 A 2 2 0 0 1 3,4.5 Z" fill="url(#motor-pcb)" stroke="#a87800" stroke-width=".3"/>
+  <circle cx="34.5" cy="8" r="1.1" fill="#8c6500"/><circle cx="34.5" cy="22" r="1.1" fill="#8c6500"/>
+  <!-- wheel -->
+  <g transform="translate(15, 15)">
+    <g data-spin="">
+      <circle r="14.6" fill="#1d1f21" stroke="#0a0a0a" stroke-width=".3"/>
+      <circle r="13.6" fill="none" stroke="#3c4043" stroke-width="1" stroke-dasharray="1.2 1.2"/>
+      <circle r="10.8" fill="#f2f2ee" stroke="#a8aaa6" stroke-width=".25"/>
+      <g fill="#35383b"><circle cx="0" cy="-6.6" r="2.4"/><circle cx="5.72" cy="3.3" r="2.4"/><circle cx="-5.72" cy="3.3" r="2.4"/></g>
+      <circle r="2.8" fill="#d9dad6" stroke="#9a9c98" stroke-width=".2"/>
+      <path d="M -1.2,-.6 H 1.2 V .6 H -1.2 Z" fill="#c9a000"/>
+      <path d="M 0,-14.4 V -11" stroke="#ff5a36" stroke-width="1.2"/>
+    </g>
+  </g>
+  <g data-pin="A" transform="translate(58.0, 9.5)">
+    <rect x=".5" y=".2" width="2" height="2.6" rx=".3" fill="#d9a84a" stroke="#8a6420" stroke-width=".15"/>
+    <circle cx="1.5" cy="1.5" r=".5" fill="#3a2a0c"/>
+    <rect class="area" width="3" height="3" fill="transparent"/>
+  </g>
+  <g data-pin="B" transform="translate(58.0, 17.5)">
+    <rect x=".5" y=".2" width="2" height="2.6" rx=".3" fill="#d9a84a" stroke="#8a6420" stroke-width=".15"/>
+    <circle cx="1.5" cy="1.5" r=".5" fill="#3a2a0c"/>
+    <rect class="area" width="3" height="3" fill="transparent"/>
+  </g>
+</svg>

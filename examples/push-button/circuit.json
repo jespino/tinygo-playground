@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "button", "x": -12, "y": 26, "rotation": 0, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}},
+    {"id": "led", "x": 21, "y": 28, "rotation": 180, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [0, 200, 60], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.GP2", "to": "button.A", "color": "green"},
+    {"from": "main.GND#6", "to": "button.B", "color": "black"},
+    {"from": "main.GP15", "to": "led.anode", "color": "blue"},
+    {"from": "main.GND#8", "to": "led.cathode", "color": "black"}
+  ]
+}

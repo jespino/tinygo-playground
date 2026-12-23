@@ -12,6 +12,7 @@ RUN mkdir -p /app/.cache && chown appuser /app/.cache
 
 # Copy TinyGo
 ADD release.tar.gz /app/
+COPY tinygo-patches/*.go /app/tinygo/src/machine/
 
 # Copy built binary (in the first stage container).
 COPY --from=build /build/main /app/
@@ -20,6 +21,7 @@ COPY --from=build /build/main /app/
 COPY *.html *.css *.js *.json /app/frontend/
 COPY resources /app/frontend/resources
 COPY parts /app/frontend/parts
+COPY examples /app/frontend/examples
 COPY worker /app/frontend/worker
 COPY tinygo-template /app/tinygo-template
 
@@ -37,6 +39,7 @@ RUN GOOS=wasip1 GOARCH=wasm go build -o /tmp/outfile && \
     tinygo build -o /tmp/outfile -target=arduino-nano33 && \
     tinygo build -o /tmp/outfile -target=circuitplay-bluefruit && \
     tinygo build -o /tmp/outfile -target=circuitplay-express && \
+    tinygo build -o /tmp/outfile -target=digispark && \
     tinygo build -o /tmp/outfile -target=gopher-badge && \
     tinygo build -o /tmp/outfile -target=microbit && \
     tinygo build -o /tmp/outfile -target=pinetime && \

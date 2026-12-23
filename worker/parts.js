@@ -32,6 +32,20 @@ class Pin {
     }
   }
 
+  // Output a voltage between 0 (ground) and 1 (the supply voltage), or make the
+  // pin floating if the level is null.
+  setAnalog(level) {
+    if (level === null) {
+      this.setState('floating');
+    } else if (this.state !== 'analog' || this.level !== level) {
+      this.state = 'analog';
+      this.level = level;
+      if (this.net) {
+        this.net.updateState();
+      }
+    }
+  }
+
   // Set the pin state to high or low. It should already be configured as an
   // output pin.
   set(high) {
@@ -61,6 +75,8 @@ class Pin {
       return true;
     } else if (state === 'pulldown') {
       return false;
+    } else if (state === 'analog') {
+      return this.net.isHigh();
     } else {
       console.warn('unknown state: ' + state);
       return false;
@@ -82,6 +98,8 @@ class Pin {
       return 4;
     } else if (state === 'pwm') {
       return 5;
+    } else if (state === 'analog') {
+      return this.net.isHigh() ? 2 : 1;
     } else {
       console.error('unknown state: ' + state);
       return 0;
@@ -115,6 +133,16 @@ class Pin {
     this.pwmDutyCycle = dutyCycle;
     if (this.net) {
       this.net.updateState();
+    }
+  }
+
+  // Send a short pulse to all microcontrollers connected to this pin. The
+  // duration is in microseconds.
+  sendPulse(duration) {
+    for (let pin of this.net.pins) {
+      if (pin.part instanceof MCU) {
+        pin.part.receivePulse(pin, Math.round(duration));
+      }
     }
   }
 
@@ -336,10 +364,13 @@ class MCU extends Part {
   bufferSpeedIndex = 1;
   bufferPinIndex = 2;
   bufferI2CBusStatusIndex = this.bufferPinIndex + 256;
+  bufferADCIndex = this.bufferI2CBusStatusIndex + 32;
+  bufferPulseIndex = this.bufferADCIndex + 256;
 
   constructor(schematic, config) {
     super(schematic, config);
     this.pins[255] = new Pin(config.id + '.NoPin', this);
+    this.pins[255].number = 255;
     for (let [name, number] of Object.entries(config.pins)) {
       let pin = new Pin(config.id + '.' + name, this);
       pin.number = number;
@@ -353,10 +384,25 @@ class MCU extends Part {
     // But only do this after initialization (all pins are also set to their
     // default state on initialization).
     if (this.workerBuffer !== undefined) {
-      let state = pin.getNumeric();
-      let number = pin.number;
-      Atomics.store(this.workerBuffer, this.bufferPinIndex+number, state);
+      this.#storePin(pin.number, pin);
     }
+  }
+
+  // Make the pin high for the given number of microseconds. The exact timing is
+  // done by the runner, see isPulseActive.
+  receivePulse(pin, duration) {
+    if (this.workerBuffer !== undefined) {
+      let index = this.bufferPulseIndex + pin.number*2;
+      Atomics.store(this.workerBuffer, index, duration);
+      Atomics.add(this.workerBuffer, index + 1, 1);
+    }
+  }
+
+  // Store the digital and analog value of a pin in the shared buffer.
+  #storePin(number, pin) {
+    let level = pin.net.getLevel();
+    Atomics.store(this.workerBuffer, this.bufferPinIndex+number, pin.getNumeric());
+    Atomics.store(this.workerBuffer, this.bufferADCIndex+number, level === null ? -1 : Math.round(level * 0xffff));
   }
 
   getState() {
@@ -393,14 +439,14 @@ class MCU extends Part {
       for (let i=0; i<255; i++) {
         let pin = this.pins[i];
         if (pin !== undefined) {
-          let state = pin.getNumeric();
-          Atomics.store(this.workerBuffer, this.bufferPinIndex+i, state);
+          this.#storePin(i, pin);
         }
       }
     } else if (msg.type === 'pin-configure') {
       this.getPin(msg.pin).setState(msg.state);
       this.#finishedTask();
     } else if (msg.type === 'gpio-set') {
+      this.schematic.time = msg.time;
       this.getPin(msg.pin).set(msg.high);
       this.#finishedTask();
     } else if (msg.type === 'pwm-configure') {
@@ -509,6 +555,501 @@ class Button extends Part {
   }
 }
 
+// PoweredPart is the base class for parts that only work when both VCC and GND
+// are connected. The user can change what is measured in the UI.
+class PoweredPart extends Part {
+  constructor(schematic, config, current) {
+    super(schematic, config);
+    this.pins.VCC = new Pin(config.id + '.VCC', this);
+    this.pins.GND = new Pin(config.id + '.GND', this);
+    this.values = config.values;
+    this.powered = false;
+    this.current = current;
+    this.properties = {
+      humanName: config.humanName,
+      id: this.id,
+      type: 'text',
+    };
+    this.power = {
+      humanName: config.humanName,
+      id: this.id,
+      source: this.parentId(),
+    };
+    this.powerState.update(0);
+    this.notifyUpdate();
+  }
+
+  notifyPinUpdate(pin) {
+    if (pin === this.pins.VCC || pin === this.pins.GND) {
+      let vcc = this.pins.VCC.net.getLevel();
+      let gnd = this.pins.GND.net.getLevel();
+      this.powered = vcc !== null && gnd !== null && vcc !== gnd;
+      this.powerState.update(this.powered ? this.current : 0);
+      this.updateOutputs();
+      this.notifyUpdate();
+    }
+  }
+
+  handleInput(data) {
+    this.values = data.event.values;
+    this.updateOutputs();
+    this.notifyUpdate();
+  }
+
+  // Update the output pins after the power or the values changed.
+  updateOutputs() {
+  }
+
+  getState() {
+    return {
+      id: this.id,
+      properties: this.powered ? this.describe() : 'no power, connect both VCC and GND',
+      power: this.powerState.getState(),
+    };
+  }
+}
+
+// AnalogSensor is the base class for parts of which the output is a voltage
+// between VCC and GND.
+class AnalogSensor extends PoweredPart {
+  constructor(schematic, config, outputs = ['SIG']) {
+    super(schematic, config, 0.0003);
+    this.outputs = outputs;
+    for (let name of outputs) {
+      this.pins[name] = new Pin(config.id + '.' + name, this);
+    }
+  }
+
+  updateOutputs() {
+    let vcc = this.pins.VCC.net.getLevel();
+    let gnd = this.pins.GND.net.getLevel();
+    for (let name of this.outputs) {
+      this.pins[name].setAnalog(this.powered ? gnd + (vcc - gnd) * this.getRatio(name) : null);
+    }
+  }
+
+  getState() {
+    let state = super.getState();
+    if (this.powered) {
+      let levels = this.outputs.map(name => (this.pins[name].level * 100).toFixed(1) + '%');
+      state.properties += `, signal at ${levels.join(' and ')}`;
+    }
+    return state;
+  }
+}
+
+// Potentiometer is a knob that can be turned to select a voltage.
+class Potentiometer extends AnalogSensor {
+  getRatio() {
+    return this.values.position / 100;
+  }
+
+  describe() {
+    return `${Math.round(this.values.position)}%`;
+  }
+}
+
+// Photoresistor is a light sensor of which the signal goes up with more light.
+// The values are typical for a GL5528 with a 10kΩ resistor to ground.
+class Photoresistor extends AnalogSensor {
+  getRatio() {
+    let resistance = 14000 * Math.pow(this.values.light / 10, -0.7);
+    return 10000 / (10000 + resistance);
+  }
+
+  describe() {
+    return `${Math.round(this.values.light)} lux`;
+  }
+}
+
+// Thermistor is a temperature sensor of which the signal goes up with the
+// temperature. It is a 10kΩ NTC (B=3950) with a 10kΩ resistor to ground, which
+// matches the defaults of tinygo.org/x/drivers/thermistor.
+class Thermistor extends AnalogSensor {
+  getRatio() {
+    let kelvin = this.values.temperature + 273.15;
+    let resistance = 10000 * Math.exp(3950 * (1/kelvin - 1/298.15));
+    return 10000 / (10000 + resistance);
+  }
+
+  describe() {
+    return `${this.values.temperature}°C`;
+  }
+}
+
+// SoilMoisture is a capacitive soil moisture sensor. The signal goes down when
+// the soil gets wetter. The levels are an estimate.
+class SoilMoisture extends AnalogSensor {
+  getRatio() {
+    return 0.85 - this.values.moisture / 100 * 0.45;
+  }
+
+  describe() {
+    return `${this.values.moisture}% moisture`;
+  }
+}
+
+// Joystick has two analog outputs (higher to the right and to the top), and a
+// button that connects SW to ground.
+class Joystick extends AnalogSensor {
+  constructor(schematic, config) {
+    super(schematic, config, ['VRX', 'VRY']);
+    this.pins.SW = new Pin(config.id + '.SW', this);
+    this.pressed = false;
+  }
+
+  handleInput(data) {
+    if (data.event === 'press' || data.event === 'release') {
+      this.pressed = data.event === 'press';
+      this.updateOutputs();
+      this.notifyUpdate();
+    } else {
+      super.handleInput(data);
+    }
+  }
+
+  updateOutputs() {
+    super.updateOutputs();
+    this.pins.SW.setState(this.powered && this.pressed ? 'low' : 'floating');
+  }
+
+  getRatio(name) {
+    return (this.values[name === 'VRX' ? 'x' : 'y'] + 100) / 200;
+  }
+
+  describe() {
+    return this.pressed ? 'pressed' : 'released';
+  }
+
+  getState() {
+    return Object.assign(super.getState(), {
+      cssProperties: {pressed: this.pressed ? '1' : '0'},
+    });
+  }
+}
+
+// PIR is a HC-SR501 motion sensor. The output stays high for a while after the
+// last motion.
+class PIR extends PoweredPart {
+  constructor(schematic, config) {
+    super(schematic, config, 0.000065);
+    this.pins.OUT = new Pin(config.id + '.OUT', this);
+    this.motion = false; // there is motion right now
+    this.active = false; // the output is high
+    this.timeout = null;
+  }
+
+  handleInput(data) {
+    const holdTime = 3000; // milliseconds
+    clearTimeout(this.timeout);
+    this.motion = data.event === 'press';
+    if (this.motion) {
+      this.active = this.powered;
+    } else {
+      this.timeout = setTimeout(() => {
+        this.active = false;
+        this.updateOutputs();
+        this.notifyUpdate();
+      }, holdTime);
+    }
+    this.updateOutputs();
+    this.notifyUpdate();
+  }
+
+  updateOutputs() {
+    if (!this.powered) {
+      this.active = false;
+    }
+    this.pins.OUT.setState(!this.powered ? 'floating' : this.active ? 'high' : 'low');
+  }
+
+  describe() {
+    return this.active ? 'motion detected' : 'no motion, press the sensor to simulate it';
+  }
+
+  getState() {
+    return Object.assign(super.getState(), {
+      cssProperties: {active: this.active ? '1' : '0'},
+    });
+  }
+}
+
+// HCSR04 is an ultrasonic distance sensor. After a pulse on TRIG, it makes ECHO
+// high for as long as the sound needs to get to the object and back.
+class HCSR04 extends PoweredPart {
+  constructor(schematic, config) {
+    super(schematic, config, 0.015);
+    this.pins.TRIG = new Pin(config.id + '.TRIG', this);
+    this.pins.ECHO = new Pin(config.id + '.ECHO', this);
+    this.triggered = false;
+  }
+
+  notifyPinUpdate(pin) {
+    super.notifyPinUpdate(pin);
+    if (pin === this.pins.TRIG) {
+      let high = pin.net.isHigh();
+      if (this.triggered && !high && this.powered) {
+        const speedOfSound = 0.0343; // cm/µs
+        this.pins.ECHO.sendPulse(this.values.distance * 2 / speedOfSound);
+      }
+      this.triggered = high;
+    }
+  }
+
+  updateOutputs() {
+    this.pins.ECHO.setState(this.powered ? 'low' : 'floating');
+  }
+
+  describe() {
+    return `${this.values.distance} cm`;
+  }
+}
+
+// I2CSensor is the base class for I2C devices with byte sized registers.
+class I2CSensor extends PoweredPart {
+  constructor(schematic, config, current) {
+    super(schematic, config, current);
+    this.pins.SCL = new Pin(config.id + '.SCL', this);
+    this.pins.SDA = new Pin(config.id + '.SDA', this);
+    this.i2c = new I2CBus();
+    this.i2c.configureAsPeripheral(this.pins.SCL, this.pins.SDA);
+    this.registers = new Uint8Array(256);
+    this.register = 0; // current register
+  }
+
+  hasI2CAddress(address, bus) {
+    return this.powered && address === this.getAddress() && this.pins.SDA.net === bus.sda.net;
+  }
+
+  transferI2C(w, r) {
+    if (w.length > 0) {
+      this.register = w[0];
+      this.writeRegisters(w);
+    }
+    if (r.length > 0) {
+      this.beforeRead();
+      for (let i = 0; i < r.length; i++) {
+        r[i] = this.registers[(this.register + i) & 0xff];
+      }
+    }
+  }
+
+  // Store a big endian 16-bit number.
+  setInt16(register, value) {
+    value = Math.max(-0x8000, Math.min(0x7fff, Math.round(value)));
+    this.registers[register] = (value >> 8) & 0xff;
+    this.registers[register+1] = value & 0xff;
+  }
+}
+
+// BME280 is a temperature, humidity, and pressure sensor. Datasheet:
+// https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf
+class BME280 extends I2CSensor {
+  // Calibration values of a typical chip. The programs use them to convert the
+  // raw values, so we have to do the reverse.
+  static calibration = {
+    t: [27504, 26435, -1000],
+    p: [36477, -10685, 3024, 2855, 140, -7, 15500, -14600, 6000],
+    h: [75, 362, 0, 313, 50, 30],
+  };
+
+  constructor(schematic, config) {
+    super(schematic, config, 0.0000036);
+    let {t, p, h} = BME280.calibration;
+    [...t, ...p].forEach((value, i) => {
+      this.registers[0x88 + i*2] = value & 0xff;
+      this.registers[0x89 + i*2] = (value >> 8) & 0xff;
+    });
+    this.registers[0xA1] = h[0];
+    this.registers[0xE1] = h[1] & 0xff;
+    this.registers[0xE2] = h[1] >> 8;
+    this.registers[0xE3] = h[2];
+    this.registers[0xE4] = h[3] >> 4;
+    this.registers[0xE5] = (h[3] & 0xf) | ((h[4] & 0xf) << 4);
+    this.registers[0xE6] = h[4] >> 4;
+    this.registers[0xE7] = h[5];
+    this.registers[0xD0] = 0x60; // chip ID
+    this.reset();
+  }
+
+  getAddress() {
+    return 0x76;
+  }
+
+  reset() {
+    this.registers.fill(0, 0xF2, 0xF6);
+    this.registers.set([0x80, 0, 0, 0x80, 0, 0, 0x80, 0], 0xF7);
+  }
+
+  writeRegisters(w) {
+    // Multiple registers are written as pairs of an address and a value.
+    for (let i = 0; i + 1 < w.length; i += 2) {
+      if (w[i] === 0xE0 && w[i+1] === 0xB6) {
+        this.reset();
+      } else if (w[i] === 0xF2 || w[i] === 0xF4 || w[i] === 0xF5) {
+        this.registers[w[i]] = w[i+1];
+        let mode = this.registers[0xF4] & 0b11;
+        if (w[i] === 0xF4 && (mode === 0b01 || mode === 0b10)) {
+          // Forced mode, do one measurement and go back to sleep.
+          this.measure();
+          this.registers[0xF4] &= ~0b11;
+        }
+      }
+    }
+    this.notifyUpdate();
+  }
+
+  beforeRead() {
+    if ((this.registers[0xF4] & 0b11) === 0b11) { // normal mode
+      this.measure();
+    }
+  }
+
+  // Calculate the raw values, using the formulas from section 8.1.
+  measure() {
+    let {t, p, h} = BME280.calibration;
+    let {temperature, pressure, humidity} = this.values;
+
+    // Find the raw value for which convert(raw) has the given value.
+    let search = (bits, target, convert) => {
+      let increasing = convert(2**bits - 1) > convert(0);
+      let low = 0;
+      let high = 2**bits - 1;
+      while (low < high) {
+        let middle = Math.floor((low + high) / 2);
+        if ((convert(middle) < target) === increasing) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      return low;
+    };
+
+    let fineTemperature = raw => {
+      let a = raw/16384 - t[0]/1024;
+      let b = raw/131072 - t[0]/8192;
+      return a*t[1] + b*b*t[2];
+    };
+    let rawTemperature = search(20, temperature * 5120, fineTemperature);
+    let fine = fineTemperature(rawTemperature);
+
+    let rawPressure = search(20, pressure * 100, raw => {
+      let a = fine/2 - 64000;
+      let b = a*a*p[5]/32768 + a*p[4]*2;
+      b = b/4 + p[3]*65536;
+      a = (1 + (p[2]*a*a/524288 + p[1]*a)/524288/32768) * p[0];
+      let result = (1048576 - raw - b/4096) * 6250 / a;
+      return result + (p[8]*result*result/2147483648 + result*p[7]/32768 + p[6]) / 16;
+    });
+
+    let rawHumidity = search(16, humidity, raw => {
+      let a = fine - 76800;
+      let result = (raw - (h[3]*64 + h[4]/16384*a)) *
+        (h[1]/65536 * (1 + h[5]/67108864*a * (1 + h[2]/67108864*a)));
+      return result * (1 - h[0]*result/524288);
+    });
+
+    // Measurements with a sampling of zero are skipped.
+    let control = this.registers[0xF4];
+    if (!(control >> 2 & 0b111)) rawPressure = 0x80000;
+    if (!(control >> 5)) rawTemperature = 0x80000;
+    if (!(this.registers[0xF2] & 0b111)) rawHumidity = 0x8000;
+    this.registers.set([
+      rawPressure >> 12, rawPressure >> 4 & 0xff, rawPressure << 4 & 0xf0,
+      rawTemperature >> 12, rawTemperature >> 4 & 0xff, rawTemperature << 4 & 0xf0,
+      rawHumidity >> 8, rawHumidity & 0xff,
+    ], 0xF7);
+  }
+
+  describe() {
+    let {temperature, humidity, pressure} = this.values;
+    return `${temperature}°C, ${humidity}% humidity, ${pressure} hPa`;
+  }
+}
+
+// MPU6050 is an accelerometer and gyroscope. Register map:
+// https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map1.pdf
+class MPU6050 extends I2CSensor {
+  constructor(schematic, config) {
+    super(schematic, config, 0.0039);
+    this.pins.AD0 = new Pin(config.id + '.AD0', this, 'pulldown');
+    // These pins can be connected, but aren't simulated.
+    for (let name of ['XDA', 'XCL', 'INT']) {
+      this.pins[name] = new Pin(config.id + '.' + name, this);
+    }
+    this.registers[0x75] = 0x68; // WHO_AM_I
+    this.registers[0x6B] = 0x40; // PWR_MGMT_1, starts in sleep mode
+    this.speed = {roll: 0, pitch: 0}; // degrees per second
+    this.lastInput = 0;
+  }
+
+  getAddress() {
+    return this.pins.AD0.net.isHigh() ? 0x69 : 0x68;
+  }
+
+  get sleeping() {
+    return (this.registers[0x6B] & 0x40) !== 0;
+  }
+
+  handleInput(data) {
+    // Moving the sliders also rotates the sensor.
+    let now = performance.now();
+    let elapsed = Math.max(now - this.lastInput, 10) / 1000;
+    for (let axis of ['roll', 'pitch']) {
+      this.speed[axis] = elapsed < 0.2 ? (data.event.values[axis] - this.values[axis]) / elapsed : 0;
+    }
+    this.lastInput = now;
+    super.handleInput(data);
+  }
+
+  writeRegisters(w) {
+    for (let i = 1; i < w.length; i++) {
+      let register = (w[0] + i - 1) & 0xff;
+      if (register === 0x6B && w[i] & 0x80) {
+        // Device reset.
+        this.registers.fill(0, 0, 0x75);
+        this.registers[0x6B] = 0x40;
+      } else if (register !== 0x75) {
+        this.registers[register] = w[i];
+      }
+    }
+    this.notifyUpdate();
+  }
+
+  beforeRead() {
+    if (this.sleeping) {
+      return;
+    }
+    let roll = this.values.roll / 180 * Math.PI;
+    let pitch = this.values.pitch / 180 * Math.PI;
+    let acceleration = [
+      -Math.sin(pitch),
+      Math.cos(pitch) * Math.sin(roll),
+      Math.cos(pitch) * Math.cos(roll),
+    ];
+    let moving = performance.now() - this.lastInput < 100;
+    let rotation = [
+      moving ? this.speed.roll : 0,
+      moving ? this.speed.pitch : 0,
+      this.values.turn,
+    ];
+    // Real sensors always have some noise.
+    let noise = () => (Math.random() - 0.5) * 60;
+    let accelerationRange = 2 << (this.registers[0x1C] >> 3 & 0b11); // g
+    let rotationRange = 250 << (this.registers[0x1B] >> 3 & 0b11); // °/s
+    for (let i = 0; i < 3; i++) {
+      this.setInt16(0x3B + i*2, acceleration[i] / accelerationRange * 0x8000 + noise());
+      this.setInt16(0x43 + i*2, rotation[i] / rotationRange * 0x8000 + noise() / 4);
+    }
+    this.setInt16(0x41, (25 - 36.53) * 340); // 25°C
+  }
+
+  describe() {
+    return `roll ${this.values.roll}°, pitch ${this.values.pitch}°` + (this.sleeping ? ', sleeping' : '');
+  }
+}
+
 // LED is a regular monochromatic LED with two pins.
 // This implementation has the special property that if a wire is not
 // connected, it shows as "on". That's to simplify wiring of them.
@@ -532,6 +1073,10 @@ class LED extends Part {
     this.on = null;
     this.pwmPeriod = 0;
     this.pwmDutyCycle = 0;
+    this.level = null; // whether it is on right now
+    this.scanTimer = null; // set while the LED is part of a matrix
+    this.turnedOn = NaN;
+    this.onDuration = 0;
   }
 
   notifyPinUpdate() {
@@ -548,19 +1093,20 @@ class LED extends Part {
     let period = 0;
     let dutyCycle = 0;
     if (anode && this.pins.cathode.net.state === 'pwm') {
-      // Cathode is connected to PWM output.
+      // Cathode is connected to PWM output, so the LED is on when it is low.
+      // TODO: the blinking is out of phase, the first part should be off.
       period = this.pins.cathode.net.extra.period;
-      dutyCycle = this.pins.cathode.net.extra.dutyCycle;
+      dutyCycle = 1-this.pins.cathode.net.extra.dutyCycle;
     } else if (cathode && this.pins.anode.net.state === 'pwm') {
       // Anode is connected to PWM output.
-      // TODO: invert duty cycle (first part high and later part 0) instead of
-      // just inverting the duty cycle value.
       period = this.pins.anode.net.extra.period;
-      dutyCycle = 1-this.pins.anode.net.extra.dutyCycle;
+      dutyCycle = this.pins.anode.net.extra.dutyCycle;
     }
 
     if (period !== 0) {
       // PWM
+      this.level = null;
+      this.#stopScan();
       if (period > 1000/30) {
         // Longer period, use animation.
         this.pwmPeriod = period;
@@ -574,12 +1120,53 @@ class LED extends Part {
       // TODO: change power state together with the blinking?
       this.powerState.update(this.current * dutyCycle);
       this.notifyUpdate();
-    } else if (on !== this.on) {
+    } else if (on !== this.level) {
+      this.level = on;
       this.pwmPeriod = 0;
-      this.on = on;
-      this.powerState.update(this.current * on);
-      this.notifyUpdate();
+      if (!this.#updateScan()) {
+        this.#setBrightness(on);
+      }
     }
+  }
+
+  #setBrightness(brightness, dutyCycle = brightness) {
+    this.on = brightness;
+    this.powerState.update(this.current * dutyCycle);
+    this.notifyUpdate();
+  }
+
+  #stopScan() {
+    clearTimeout(this.scanTimer);
+    this.scanTimer = null;
+  }
+
+  // The rows of a LED matrix are turned on one by one, too fast to see. Show
+  // the average brightness instead. Returns whether this LED is in a matrix.
+  #updateScan() {
+    const maxPeriod = 40; // milliseconds
+    let now = this.schematic.time;
+    if (!this.level) {
+      this.onDuration = now - this.turnedOn;
+      return this.scanTimer !== null;
+    }
+    let period = now - this.turnedOn;
+    this.turnedOn = now;
+    if (!(period > 0 && period < maxPeriod)) {
+      this.#stopScan();
+      return false;
+    }
+    // Eyes are more sensitive to small changes in the dark.
+    let dutyCycle = this.onDuration / period;
+    let brightness = Math.sqrt(dutyCycle);
+    if (this.scanTimer === null || Math.abs(brightness - this.on) > 0.03) {
+      this.#setBrightness(brightness, dutyCycle);
+    }
+    clearTimeout(this.scanTimer);
+    this.scanTimer = setTimeout(() => {
+      this.scanTimer = null;
+      this.#setBrightness(this.level);
+    }, maxPeriod * 2);
+    return true;
   }
 
   getState() {
@@ -661,6 +1248,514 @@ class RGBLED extends Part {
       properties: colorName,
       power: this.powerState.getState(),
     };
+  }
+}
+
+// Buzzer is a passive piezo buzzer. It plays the frequency of the signal, a
+// constant voltage makes no sound.
+class Buzzer extends Part {
+  constructor(schematic, config) {
+    super(schematic, config);
+    this.pins.SIG = new Pin(config.id + '.SIG', this);
+    this.pins.GND = new Pin(config.id + '.GND', this);
+    this.properties = {
+      humanName: config.humanName,
+      id: this.id,
+      type: 'text',
+    };
+    this.frequency = 0;
+    this.volume = 0;
+    this.high = false;
+    this.edges = []; // times at which the signal went high
+    this.timeout = null;
+    this.notifyUpdate();
+  }
+
+  notifyPinUpdate() {
+    let net = this.pins.SIG.net;
+    if (net.state === 'pwm') {
+      this.edges = [];
+      let {period, dutyCycle} = net.extra;
+      // A square wave is the loudest with a duty cycle of 50%.
+      this.play(period ? 1000 / period : 0, Math.sin(Math.PI * dutyCycle));
+      return;
+    }
+
+    // Determine the frequency when a program switches the pin by itself.
+    let high = net.isHigh();
+    if (high === this.high) {
+      if (!this.edges.length) {
+        this.play(0, 0);
+      }
+      return;
+    }
+    this.high = high;
+    if (!high) {
+      return;
+    }
+    const window = 100; // milliseconds
+    let now = this.schematic.time;
+    this.edges = this.edges.filter(time => now - time < window);
+    this.edges.push(now);
+    if (this.edges.length > 2) {
+      this.play((this.edges.length - 1) * 1000 / (now - this.edges[0]), 1);
+    }
+    clearTimeout(this.timeout);
+    this.timeout = setTimeout(() => {
+      this.edges = [];
+      if (this.pins.SIG.net.state !== 'pwm') {
+        this.play(0, 0);
+      }
+    }, window);
+  }
+
+  play(frequency, volume) {
+    // Only play what humans can hear.
+    if (frequency < 20 || frequency > 20000 || volume < 0.001 || !this.pins.GND.net.isLow()) {
+      frequency = 0;
+      volume = 0;
+    }
+    // Ignore small variations, so that the tone is stable.
+    let same = this.edges.length && Math.abs(frequency - this.frequency) < this.frequency * 0.02;
+    if ((frequency !== this.frequency && !same) || volume !== this.volume) {
+      this.frequency = frequency;
+      this.volume = volume;
+      this.notifyUpdate();
+    }
+  }
+
+  getState() {
+    let status = this.frequency ? `playing ${Math.round(this.frequency)} Hz` : 'silent';
+    if (!this.pins.GND.net.isLow()) {
+      status = 'connect GND';
+    }
+    return {
+      id: this.id,
+      properties: status,
+      cssProperties: {playing: this.frequency ? '1' : '0'},
+      sound: {frequency: this.frequency, volume: this.volume},
+    };
+  }
+}
+
+// SSD1306 is a monochrome OLED screen of 128x64 pixels. Datasheet:
+// https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf
+class SSD1306 extends I2CSensor {
+  // Number of parameters of each command, see section 9.
+  static parameters = {
+    0x20: 1, 0x21: 2, 0x22: 2, 0x26: 6, 0x27: 6, 0x29: 5, 0x2A: 5, 0x81: 1,
+    0x8D: 1, 0xA3: 2, 0xA8: 1, 0xD3: 1, 0xD5: 1, 0xD9: 1, 0xDA: 1, 0xDB: 1,
+  };
+
+  constructor(schematic, config) {
+    super(schematic, config, 0.00001);
+    this.width = config.width;
+    this.height = config.height;
+    this.reset();
+  }
+
+  getAddress() {
+    return 0x3C;
+  }
+
+  reset() {
+    this.memory = new Uint8Array(this.width * this.height / 8);
+    this.command = []; // command that is being received
+    this.received = false;
+    this.on = false;
+    this.allOn = false;
+    this.inverse = false;
+    this.contrast = 0x7F;
+    this.flipX = false;
+    this.flipY = false;
+    this.startLine = 0;
+    this.offset = 0;
+    this.mode = 2; // page addressing mode
+    this.columns = [0, this.width - 1];
+    this.pages = [0, this.height/8 - 1];
+    this.column = 0;
+    this.page = 0;
+  }
+
+  updateOutputs() {
+    if (!this.powered) {
+      this.reset();
+    }
+  }
+
+  transferI2C(w, r) {
+    this.received = true;
+    // Every message starts with a control byte, see section 8.1.5.2.
+    for (let i = 0; i < w.length;) {
+      let control = w[i++];
+      let end = control & 0x80 ? i + 1 : w.length;
+      for (; i < end && i < w.length; i++) {
+        if (control & 0x40) {
+          this.writeData(w[i]);
+        } else {
+          this.writeCommand(w[i]);
+        }
+      }
+    }
+    r.fill(this.on ? 0 : 0x40);
+    this.updateCurrent();
+    this.notifyUpdate();
+  }
+
+  writeCommand(byte) {
+    this.command.push(byte);
+    let [command, a, b] = this.command;
+    if (this.command.length <= (SSD1306.parameters[command] || 0)) {
+      return; // wait for the parameters
+    }
+    this.command = [];
+    if (command < 0x10) {
+      this.column = (this.column & 0xf0) | command;
+    } else if (command < 0x20) {
+      this.column = (this.column & 0x0f) | (command & 0x0f) << 4;
+    } else if (command === 0x20) {
+      this.mode = a & 0b11;
+    } else if (command === 0x21) {
+      this.columns = [a & 0x7f, b & 0x7f];
+      this.column = this.columns[0];
+    } else if (command === 0x22) {
+      this.pages = [a & 0b111, b & 0b111];
+      this.page = this.pages[0];
+    } else if (command >= 0x40 && command < 0x80) {
+      this.startLine = command & 0x3f;
+    } else if (command === 0x81) {
+      this.contrast = a;
+    } else if (command === 0xA0 || command === 0xA1) {
+      this.flipX = command === 0xA0;
+    } else if (command === 0xA4 || command === 0xA5) {
+      this.allOn = command === 0xA5;
+    } else if (command === 0xA6 || command === 0xA7) {
+      this.inverse = command === 0xA7;
+    } else if (command === 0xAE || command === 0xAF) {
+      this.on = command === 0xAF;
+    } else if (command >= 0xB0 && command < 0xB8) {
+      this.page = command & 0b111;
+    } else if (command >= 0xC0 && command < 0xD0) {
+      this.flipY = !(command & 0x08);
+    } else if (command === 0xD3) {
+      this.offset = a & 0x3f;
+    }
+  }
+
+  writeData(byte) {
+    this.memory[this.page * this.width + this.column] = byte;
+    let next = (value, [start, end], size) => value === end ? start : (value + 1) % size;
+    if (this.mode === 2) { // page addressing mode, stays on the same page
+      this.column = (this.column + 1) % this.width;
+    } else if (this.mode === 1) { // vertical addressing mode
+      this.page = next(this.page, this.pages, 8);
+      if (this.page === this.pages[0]) {
+        this.column = next(this.column, this.columns, this.width);
+      }
+    } else { // horizontal addressing mode
+      this.column = next(this.column, this.columns, this.width);
+      if (this.column === this.columns[0]) {
+        this.page = next(this.page, this.pages, 8);
+      }
+    }
+  }
+
+  isPixelOn(x, y) {
+    if (!this.on) {
+      return false;
+    }
+    if (this.allOn) {
+      return true;
+    }
+    // Most modules are mounted in such a way that both directions need to be
+    // flipped by the program.
+    let column = this.flipX ? this.width - 1 - x : x;
+    let row = this.flipY ? this.height - 1 - y : y;
+    row = (row + this.startLine + this.offset) % this.height;
+    let bit = this.memory[(row >> 3) * this.width + column] >> (row & 7) & 1;
+    return (bit === 1) !== this.inverse;
+  }
+
+  // A screen that is fully on uses about 20mA.
+  updateCurrent() {
+    let pixels = 0;
+    for (let byte of this.memory) {
+      for (; byte; byte &= byte - 1) {
+        pixels++;
+      }
+    }
+    let part = pixels / (this.width * this.height);
+    if (this.inverse) part = 1 - part;
+    if (this.allOn) part = 1;
+    this.powerState.update(this.on ? 0.002 + 0.018 * part * (0.3 + 0.7 * this.contrast / 255) : 0.00001);
+  }
+
+  describe() {
+    if (!this.received) {
+      return 'no data received yet, the I2C address is 0x3C';
+    }
+    return this.on ? 'on' : 'off';
+  }
+
+  getState() {
+    let image = new Uint8ClampedArray(this.width * this.height * 4);
+    let brightness = 0.45 + 0.55 * this.contrast / 255;
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        let color = this.isPixelOn(x, y) ? [205 * brightness, 240 * brightness, 255 * brightness] : [4, 6, 10];
+        image.set([...color, 255], (y * this.width + x) * 4);
+      }
+    }
+    return Object.assign(super.getState(), {canvas: image});
+  }
+}
+
+// L9110 is a board with two L9110S chips, that can each control a motor.
+// Datasheet: https://www.elecrow.com/download/datasheet-l9110.pdf
+class L9110 extends PoweredPart {
+  // Every output follows an input.
+  static outputs = {'OA1': 'A-IA', 'OA2': 'A-IB', 'OB1': 'B-IA', 'OB2': 'B-IB'};
+
+  constructor(schematic, config) {
+    super(schematic, config, 0.0005);
+    for (let [output, input] of Object.entries(L9110.outputs)) {
+      this.pins[output] = new Pin(config.id + '.' + output, this);
+      this.pins[input] = new Pin(config.id + '.' + input, this);
+    }
+  }
+
+  notifyPinUpdate(pin) {
+    super.notifyPinUpdate(pin);
+    if (Object.values(L9110.outputs).some(input => this.pins[input] === pin)) {
+      this.updateOutputs();
+    }
+  }
+
+  updateOutputs() {
+    for (let [output, input] of Object.entries(L9110.outputs)) {
+      let pin = this.pins[output];
+      let net = this.pins[input].net;
+      if (!this.powered) {
+        pin.setState('floating');
+      } else if (net.state === 'pwm') {
+        pin.setState('pwm', 'pwm');
+        pin.setPWM(net.extra.period, net.extra.dutyCycle);
+      } else {
+        pin.setState(net.isHigh() ? 'high' : 'low');
+      }
+    }
+  }
+
+  describe() {
+    return 'on';
+  }
+}
+
+// Load is the base class for parts with two wires that need more power than a
+// microcontroller pin can provide.
+class Load extends Part {
+  constructor(schematic, config, current) {
+    super(schematic, config);
+    this.pins.A = new Pin(config.id + '.A', this);
+    this.pins.B = new Pin(config.id + '.B', this);
+    this.current = current;
+    this.voltage = 0; // between -1 and 1
+    this.weak = false; // connected to a microcontroller pin
+    this.properties = {
+      humanName: config.humanName,
+      id: this.id,
+      type: 'text',
+    };
+    this.power = {
+      humanName: config.humanName,
+      id: this.id,
+      source: this.parentId(),
+    };
+    this.powerState.update(0);
+    this.notifyUpdate();
+  }
+
+  notifyPinUpdate() {
+    let a = this.pins.A.net;
+    let b = this.pins.B.net;
+    let connected = a.getLevel() !== null && b.getLevel() !== null;
+    this.weak = a.isDrivenByMCU() || b.isDrivenByMCU();
+    this.voltage = connected && !this.weak ? a.getLevel() - b.getLevel() : 0;
+    this.powerState.update(Math.abs(this.voltage) * this.current);
+    this.notifyUpdate();
+  }
+
+  getState() {
+    return {
+      id: this.id,
+      properties: this.weak ? "a microcontroller pin can't power this, use a driver or relay" : this.describe(),
+      power: this.powerState.getState(),
+    };
+  }
+}
+
+// Motor is a yellow "TT" motor with a gearbox. The speed is an estimate for 5V.
+class Motor extends Load {
+  constructor(schematic, config) {
+    super(schematic, config, 0.15);
+  }
+
+  get rpm() {
+    // Friction stops the motor if there isn't enough power.
+    return Math.abs(this.voltage) < 0.2 ? 0 : this.voltage * 180;
+  }
+
+  describe() {
+    if (!this.rpm) {
+      return this.voltage ? 'not enough power to turn' : 'stopped';
+    }
+    return `turning ${this.rpm > 0 ? 'clockwise' : 'counterclockwise'}, ${Math.round(Math.abs(this.rpm))} rpm`;
+  }
+
+  getState() {
+    return Object.assign(super.getState(), {spin: this.rpm / 60});
+  }
+}
+
+// Lamp is a small light bulb.
+class Lamp extends Load {
+  constructor(schematic, config) {
+    super(schematic, config, 0.2);
+  }
+
+  describe() {
+    return this.voltage ? `on, ${Math.round(Math.abs(this.voltage) * 100)}%` : 'off';
+  }
+
+  getState() {
+    return Object.assign(super.getState(), {
+      cssProperties: {brightness: Math.abs(this.voltage).toFixed(3)},
+    });
+  }
+}
+
+// Relay is a switch that is controlled by the IN pin. COM is connected to NO
+// when it is on, and to NC when it is off.
+class Relay extends PoweredPart {
+  constructor(schematic, config) {
+    super(schematic, config, 0.002);
+    for (let name of ['IN', 'COM', 'NO', 'NC']) {
+      this.pins[name] = new Pin(config.id + '.' + name, this);
+    }
+    this.on = false;
+    this.connect('NC', 'NO');
+  }
+
+  notifyPinUpdate(pin) {
+    super.notifyPinUpdate(pin);
+    if (pin === this.pins.IN) {
+      this.updateOutputs();
+    }
+  }
+
+  updateOutputs() {
+    let on = this.powered && this.pins.IN.net.getLevel() > 0.5;
+    if (on !== this.on) {
+      this.on = on;
+      this.connect(on ? 'NO' : 'NC', on ? 'NC' : 'NO');
+      for (let name of ['COM', 'NO', 'NC']) {
+        this.pins[name].net.updateState();
+      }
+      this.powerState.update(on ? 0.072 : this.powered ? this.current : 0);
+      this.notifyUpdate();
+    }
+  }
+
+  connect(name, other) {
+    this.pins[other].state = 'floating';
+    this.pins[name].state = 'connected';
+    this.pins[name].connected = this.pins.COM;
+    this.pins.COM.state = 'connected';
+    this.pins.COM.connected = this.pins[name];
+  }
+
+  describe() {
+    return this.on ? 'on, COM is connected to NO' : 'off, COM is connected to NC';
+  }
+
+  getState() {
+    return Object.assign(super.getState(), {
+      cssProperties: {active: this.on ? '1' : '0', powered: this.powered ? '1' : '0'},
+    });
+  }
+}
+
+// Stepper is a 28BYJ-48 stepper motor with a ULN2003 driver board. Datasheet:
+// https://components101.com/sites/default/files/component_datasheet/28byj48-step-motor-datasheet.pdf
+class Stepper extends PoweredPart {
+  constructor(schematic, config) {
+    super(schematic, config, 0.001);
+    this.inputs = [1, 2, 3, 4].map(i => this.pins['IN' + i] = new Pin(config.id + '.IN' + i, this));
+    this.coils = [false, false, false, false];
+    this.changed = 0;  // when the coils changed
+    this.position = 0; // of the magnetic field, a full step is 90 degrees
+    this.missed = 0;   // number of changes since the last movement
+    this.timeout = null;
+  }
+
+  notifyPinUpdate(pin) {
+    super.notifyPinUpdate(pin);
+    if (this.inputs.includes(pin)) {
+      this.updateOutputs();
+    }
+  }
+
+  updateOutputs() {
+    let coils = this.inputs.map(pin => this.powered && pin.net.isHigh());
+    if (coils.every((on, i) => on === this.coils[i])) {
+      return;
+    }
+    this.move(this.schematic.time - this.changed);
+    this.coils = coils;
+    this.changed = this.schematic.time;
+    this.missed++;
+    clearTimeout(this.timeout);
+    this.timeout = setTimeout(() => this.move(Infinity), 20);
+    this.powerState.update(this.powered ? this.current + coils.filter(on => on).length * 0.1 : 0);
+    this.notifyUpdate();
+  }
+
+  // Turn to where the coils pull, after they have been on for this long.
+  move(milliseconds) {
+    let [a, b, c, d] = this.coils.map(Number);
+    let x = a - c;
+    let y = b - d;
+    if (!x && !y) {
+      return; // off, or the coils work against each other
+    }
+    let difference = Math.atan2(y, x) / Math.PI * 180 - this.position;
+    difference -= Math.round(difference / 360) * 360;
+    // It can't choose a direction if the field is reversed, and it needs around
+    // 1ms for a full step.
+    if (Math.abs(difference) < 1 || Math.abs(difference) > 179 || milliseconds < Math.abs(difference) / 90) {
+      return;
+    }
+    this.position += difference;
+    this.missed = 0;
+    this.notifyUpdate();
+  }
+
+  get rotation() {
+    const stepsPerRotation = 2048;
+    return this.position / 90 / stepsPerRotation * 360;
+  }
+
+  describe() {
+    if (this.missed > 24) {
+      return "can't turn, slow down or change the order of the IN pins";
+    }
+    return `rotation ${this.rotation.toFixed(1)}°`;
+  }
+
+  getState() {
+    let cssProperties = {rotation: `${this.rotation}deg`};
+    this.coils.forEach((on, i) => cssProperties['coil' + (i+1)] = on ? '1' : '0');
+    return Object.assign(super.getState(), {cssProperties});
   }
 }
 

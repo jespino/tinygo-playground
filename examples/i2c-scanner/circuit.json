@@ -1,0 +1,22 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "weather", "x": -34, "y": 34, "rotation": 180, "config": {"type": "bme280", "humanName": "BME280", "svg": "parts/bme280.svg"}},
+    {"id": "display", "x": -6, "y": 40, "rotation": 0, "config": {"type": "ssd1306", "humanName": "OLED SSD1306", "svg": "parts/ssd1306.svg", "width": 128, "height": 64}},
+    {"id": "motion", "x": 28, "y": 34, "rotation": 180, "config": {"type": "mpu6050", "humanName": "MPU6050", "svg": "parts/mpu6050.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "display.VCC", "color": "red", "points": [[-13, -16], [-32, -16], [-32, 18], [-7, 18]]},
+    {"from": "main.GND#5", "to": "display.GND", "color": "black"},
+    {"from": "main.GP5", "to": "display.SCL", "color": "green"},
+    {"from": "main.GP4", "to": "display.SDA", "color": "blue"},
+    {"from": "display.VCC", "to": "weather.VCC", "color": "red", "points": [[-7, 24], [-30, 24]]},
+    {"from": "display.GND", "to": "weather.GND", "color": "black"},
+    {"from": "display.SCL", "to": "weather.SCL", "color": "yellow"},
+    {"from": "display.SDA", "to": "weather.SDA", "color": "orange"},
+    {"from": "display.VCC", "to": "motion.VCC", "color": "red"},
+    {"from": "display.GND", "to": "motion.GND", "color": "black"},
+    {"from": "display.SCL", "to": "motion.SCL", "color": "purple"},
+    {"from": "display.SDA", "to": "motion.SDA", "color": "white"}
+  ]
+}

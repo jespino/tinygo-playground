@@ -1,0 +1,25 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "joystick", "x": -14, "y": -38, "rotation": 0, "config": {"type": "joystick", "humanName": "Joystick", "svg": "parts/joystick.svg"}},
+    {"id": "driver", "x": 10, "y": 38, "rotation": 180, "config": {"type": "l9110", "humanName": "Motor driver L9110S", "svg": "parts/l9110.svg"}},
+    {"id": "left", "x": -46, "y": 62, "rotation": 0, "config": {"type": "motor", "humanName": "DC motor", "svg": "parts/motor.svg"}},
+    {"id": "right", "x": 66, "y": 62, "rotation": 180, "config": {"type": "motor", "humanName": "DC motor", "svg": "parts/motor.svg"}}
+  ],
+  "wires": [
+    {"from": "main.3V3", "to": "joystick.VCC", "color": "red"},
+    {"from": "main.GND#1", "to": "joystick.GND", "color": "black"},
+    {"from": "main.GP26", "to": "joystick.VRX", "color": "green"},
+    {"from": "main.GP27", "to": "joystick.VRY", "color": "blue"},
+    {"from": "main.GP10", "to": "driver.A-IA", "color": "yellow"},
+    {"from": "main.GP11", "to": "driver.A-IB", "color": "orange"},
+    {"from": "main.GP12", "to": "driver.B-IA", "color": "purple"},
+    {"from": "main.GP13", "to": "driver.B-IB", "color": "white"},
+    {"from": "main.VBUS", "to": "driver.VCC", "color": "red", "points": [[-23, -15], [-31, -15], [-31, 22], [8, 22]]},
+    {"from": "main.GND#7", "to": "driver.GND", "color": "black"},
+    {"from": "driver.OA1", "to": "left.A", "color": "green"},
+    {"from": "driver.OA2", "to": "left.B", "color": "blue"},
+    {"from": "driver.OB1", "to": "right.A", "color": "yellow"},
+    {"from": "driver.OB2", "to": "right.B", "color": "orange"}
+  ]
+}

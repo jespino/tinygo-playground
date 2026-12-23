@@ -1,0 +1,41 @@
+{
+    "name": "digispark",
+    "humanName": "Digispark",
+    "svg": "digispark.svg",
+    "mainPart": "mcu",
+    "baseCurrent": 0.0200,
+    "parts": [
+        {
+            "id": "mcu",
+            "type": "mcu",
+            "pins": {
+                "PB0": 0,
+                "PB1": 1,
+                "PB2": 2,
+                "PB3": 3,
+                "PB4": 4,
+                "PB5": 5
+            }
+        },
+        {
+            "id": "led",
+            "type": "led",
+            "humanName": "LED",
+            "color": [255, 165, 0],
+            "current": 0.003
+        }
+    ],
+    "wires": [
+        {"from": "mcu.PB0", "to": "P0"},
+        {"from": "mcu.PB1", "to": "P1"},
+        {"from": "mcu.PB2", "to": "P2"},
+        {"from": "mcu.PB3", "to": "P3"},
+        {"from": "mcu.PB4", "to": "P4"},
+        {"from": "mcu.PB5", "to": "P5"},
+        {"from": "vcc",     "to": "5V"},
+        {"from": "gnd",     "to": "GND"},
+        {"from": "vcc",     "to": "VIN"},
+        {"from": "mcu.PB1", "to": "led.anode"},
+        {"from": "gnd",     "to": "led.cathode"}
+    ]
+}

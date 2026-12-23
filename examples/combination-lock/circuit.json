@@ -1,0 +1,20 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "one", "x": 2, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 1", "svg": "parts/pushbutton.svg", "key": "1"}},
+    {"id": "two", "x": 15, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 2", "svg": "parts/pushbutton.svg", "key": "2"}},
+    {"id": "three", "x": 28, "y": -30, "rotation": 270, "config": {"type": "pushbutton", "humanName": "Button 3", "svg": "parts/pushbutton.svg", "key": "3"}},
+    {"id": "latch", "x": -12, "y": 32, "rotation": 0, "config": {"type": "servo", "humanName": "Servo SG90", "svg": "parts/servo-sg90.svg"}},
+    {"id": "light", "x": 32, "y": 28, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel", "svg": "parts/ws2812.svg", "length": 1}}
+  ],
+  "wires": [
+    {"from": "main.GP22", "to": "one.A", "color": "green"},
+    {"from": "main.GP20", "to": "two.A", "color": "blue"},
+    {"from": "main.GP18", "to": "three.A", "color": "yellow"},
+    {"from": "one.B", "to": "two.B", "color": "black"},
+    {"from": "two.B", "to": "three.B", "color": "black"},
+    {"from": "main.GND#3", "to": "one.B", "color": "black", "points": [[-6, -18], [-6, -36]]},
+    {"from": "main.GP9", "to": "latch.control", "color": "orange"},
+    {"from": "main.GP15", "to": "light.din", "color": "purple"}
+  ]
+}

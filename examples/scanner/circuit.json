@@ -1,0 +1,9 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/arduino-nano33.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "stick", "x": 10, "y": -24, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel 8 Stick", "svg": "parts/ws2812-stick-8.svg", "length": 8}}
+  ],
+  "wires": [
+    {"from": "main.D12", "to": "stick.din", "color": "green"}
+  ]
+}

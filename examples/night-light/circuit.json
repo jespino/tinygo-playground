@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/digispark.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "sensor", "x": 6, "y": 34, "rotation": 180, "config": {"type": "photoresistor", "humanName": "Light sensor", "svg": "parts/photoresistor.svg"}, "values": {"light": 12}},
+    {"id": "lamp", "x": 38, "y": 8, "rotation": 0, "config": {"type": "led", "humanName": "LED", "svg": "parts/led-tht-5mm.svg", "color": [255, 255, 255], "current": 0.01}}
+  ],
+  "wires": [
+    {"from": "main.5V", "to": "sensor.VCC", "color": "red"},
+    {"from": "main.P2", "to": "sensor.SIG", "color": "green", "points": [[18, 0.7], [18, 18]]},
+    {"from": "main.GND", "to": "sensor.GND", "color": "black"},
+    {"from": "main.P0", "to": "lamp.anode", "color": "blue"},
+    {"from": "main.GND", "to": "lamp.cathode", "color": "black", "points": [[2, 16], [42, 16]]}
+  ]
+}

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Motor driver board with two L9110S chips. Datasheet:
+https://www.elecrow.com/download/datasheet-l9110.pdf -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 29.2 23" width="29.2mm" height="23mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="l9110-pcb" x2="1" y2="1"><stop offset="0" stop-color="#c33a32"/><stop offset="1" stop-color="#7c1712"/></linearGradient>
+    <linearGradient id="l9110-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="l9110-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="l9110-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="l9110-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#l9110-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="l9110-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#l9110-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#l9110-pcb)" fill-rule="evenodd" stroke="#4d0b08" stroke-width=".12" d="
+    M 0.6,0 H 28.599999999999998 A 0.6 0.6 0 0 1 29.2,0.6 V 22.4 A 0.6 0.6 0 0 1 28.599999999999998,23 H 0.6 A 0.6 0.6 0 0 1 0,22.4 V 0.6 A 0.6 0.6 0 0 1 0.6,0 Z
+    M 13.30,9.6 A 1.3 1.3 0 1 0 15.90,9.6 A 1.3 1.3 0 1 0 13.30,9.6 Z"/>
+
+  <!-- screw terminals for the motors -->
+  <g data-pin="OB2" transform="translate(1.80, 0.60)">
+    <rect x=".05" width="4.9" height="6" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="3" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="6" fill="transparent"/>
+  </g>
+  <g data-pin="OB1" transform="translate(6.80, 0.60)">
+    <rect x=".05" width="4.9" height="6" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="3" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="6" fill="transparent"/>
+  </g>
+  <g data-pin="OA1" transform="translate(17.40, 0.60)">
+    <rect x=".05" width="4.9" height="6" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="3" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="6" fill="transparent"/>
+  </g>
+  <g data-pin="OA2" transform="translate(22.40, 0.60)">
+    <rect x=".05" width="4.9" height="6" rx=".3" fill="#2f6fd0" stroke="#143a75" stroke-width=".15"/>
+    <circle cx="2.5" cy="3" r="1.7" fill="#c9cdd0" stroke="#73797d" stroke-width=".2"/>
+    <path d="M 1.4,1.9 L 3.6,4.1" stroke="#5a6064" stroke-width=".5"/>
+    <rect class="area" width="5" height="6" fill="transparent"/>
+  </g>
+  <text x="6.8" y="8" font-size="1.1" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">MOTOR B</text>
+  <text x="22.4" y="8" font-size="1.1" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">MOTOR A</text>
+  <g transform="translate(7.4, 13)">
+    <path d="M -1.84,-2.35 V 2.35 M -0.61,-2.35 V 2.35 M 0.61,-2.35 V 2.35 M 1.84,-2.35 V 2.35" stroke="#d5d5cf" stroke-width=".3"/>
+    <rect x="-2.45" y="-1.95" width="4.9" height="3.9" rx=".12" fill="url(#l9110-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <text y="0.35" font-size="1" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">L9110S</text>
+  </g>
+  <g transform="translate(21.8, 13)">
+    <path d="M -1.84,-2.35 V 2.35 M -0.61,-2.35 V 2.35 M 0.61,-2.35 V 2.35 M 1.84,-2.35 V 2.35" stroke="#d5d5cf" stroke-width=".3"/>
+    <rect x="-2.45" y="-1.95" width="4.9" height="3.9" rx=".12" fill="url(#l9110-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <text y="0.35" font-size="1" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">L9110S</text>
+  </g>
+  <g>
+    <use href="#l9110-r" transform="translate(12.2, 13) rotate(90)"/>
+    <use href="#l9110-r" transform="translate(17, 13) rotate(90)"/>
+    <use href="#l9110-c" transform="translate(14.6, 13) rotate(90)"/>
+  </g>
+  <g data-pin="B-IA" transform="translate(6.98, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="B-IB" transform="translate(9.52, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="GND" transform="translate(12.06, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VCC" transform="translate(14.60, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="A-IA" transform="translate(17.14, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="A-IB" transform="translate(19.68, 19.73)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#l9110-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <text x="8.25" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">B-IA</text>
+  <text x="10.79" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">B-IB</text>
+  <text x="13.33" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">GND</text>
+  <text x="15.87" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">VCC</text>
+  <text x="18.41" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">A-IA</text>
+  <text x="20.95" y="18.9" font-size="0.9" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">A-IB</text>
+</svg>

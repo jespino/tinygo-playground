@@ -1,0 +1,10 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "buzzer", "x": 22, "y": 32, "rotation": 180, "config": {"type": "buzzer", "humanName": "Buzzer", "svg": "parts/buzzer.svg"}}
+  ],
+  "wires": [
+    {"from": "main.GP15", "to": "buzzer.SIG", "color": "green"},
+    {"from": "main.GND#8", "to": "buzzer.GND", "color": "black"}
+  ]
+}

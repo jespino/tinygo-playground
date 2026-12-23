@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- OLED screen of 0.96 inch with a SSD1306 controller, using I2C address 0x3C -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 27.3 27.8" width="27.3mm" height="27.8mm">
+  <!-- materials -->
+  <defs>
+    <linearGradient id="ssd1306-pcb" x2="1" y2="1"><stop offset="0" stop-color="#2456ad"/><stop offset="1" stop-color="#12306c"/></linearGradient>
+    <linearGradient id="ssd1306-gold" x2="1" y2="1"><stop offset="0" stop-color="#f7e09a"/><stop offset="0.5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="ssd1306-metal" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f2"/><stop offset="0.5" stop-color="#b9bdc0"/><stop offset="1" stop-color="#83888c"/></linearGradient>
+    <linearGradient id="ssd1306-chip" x2="1" y2="1"><stop offset="0" stop-color="#45484b"/><stop offset="0.35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="ssd1306-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#ssd1306-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/></g>
+    <g id="ssd1306-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#ssd1306-metal)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/></g>
+  </defs>
+
+  <!-- PCB -->
+  <path fill="url(#ssd1306-pcb)" fill-rule="evenodd" stroke="#0b1f47" stroke-width=".12" d="
+    M 0.6,0 H 26.7 A 0.6 0.6 0 0 1 27.3,0.6 V 27.2 A 0.6 0.6 0 0 1 26.7,27.8 H 0.6 A 0.6 0.6 0 0 1 0,27.2 V 0.6 A 0.6 0.6 0 0 1 0.6,0 Z
+    M 1.20,2.3 A 1.1 1.1 0 1 0 3.40,2.3 A 1.1 1.1 0 1 0 1.20,2.3 Z
+    M 23.90,2.3 A 1.1 1.1 0 1 0 26.10,2.3 A 1.1 1.1 0 1 0 23.90,2.3 Z
+    M 1.20,25.5 A 1.1 1.1 0 1 0 3.40,25.5 A 1.1 1.1 0 1 0 1.20,25.5 Z
+    M 23.90,25.5 A 1.1 1.1 0 1 0 26.10,25.5 A 1.1 1.1 0 1 0 23.90,25.5 Z"/>
+
+  <!-- screen -->
+  <rect x=".3" y="5" width="26.7" height="17.6" rx=".3" fill="#0b0d10" stroke="#3a3f44" stroke-width=".15"/>
+  <path d="M 8,22.6 H 19.3 L 18,26.4 H 9.3 Z" fill="#b8742c" opacity=".6"/>
+  <foreignObject width="22.4" height="11.2" transform="translate(2.45, 6.8)">
+    <canvas data-type="canvas" xmlns="http://www.w3.org/1999/xhtml" width="128" height="64" style="display: block; width: 22.4px; height: 11.2px; background: #04060a; image-rendering: pixelated"/>
+  </foreignObject>
+  <path d="M .5,5.2 H 14 L 4,22.4 H .5 Z" fill="#fff" opacity=".04" pointer-events="none"/>
+  <g data-pin="GND" transform="translate(8.57, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#ssd1306-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="VCC" transform="translate(11.11, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#ssd1306-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SCL" transform="translate(13.65, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#ssd1306-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <g data-pin="SDA" transform="translate(16.19, 0.63)">
+    <circle cx="1.27" cy="1.27" r=".95" fill="url(#ssd1306-gold)"/>
+    <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
+    <rect class="area" width="2.54" height="2.54" fill="transparent"/>
+  </g>
+  <text x="9.84" y="4.3" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">GND</text>
+  <text x="12.379999999999999" y="4.3" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">VCC</text>
+  <text x="14.92" y="4.3" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">SCL</text>
+  <text x="17.46" y="4.3" font-size="0.95" text-anchor="middle" fill="#fff" font-family="sans-serif" pointer-events="none">SDA</text>
+</svg>

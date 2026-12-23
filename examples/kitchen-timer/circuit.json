@@ -1,0 +1,15 @@
+{
+  "parts": [
+    {"id": "main", "location": "parts/pico.json", "x": 0, "y": 0, "rotation": 0},
+    {"id": "ring", "x": -10, "y": 54, "rotation": 0, "config": {"type": "ws2812", "humanName": "NeoPixel Ring", "svg": "parts/ws2812-ring-12.svg", "ring": true, "length": 24}},
+    {"id": "button", "x": 46, "y": 14, "rotation": 0, "config": {"type": "pushbutton", "humanName": "Push button", "svg": "parts/pushbutton.svg"}},
+    {"id": "buzzer", "x": 46, "y": 40, "rotation": 90, "config": {"type": "buzzer", "humanName": "Buzzer", "svg": "parts/buzzer.svg"}}
+  ],
+  "wires": [
+    {"from": "main.GP2", "to": "ring.din", "color": "green"},
+    {"from": "main.GP14", "to": "button.A", "color": "blue"},
+    {"from": "main.GND#8", "to": "button.B", "color": "black", "points": [[20, 19], [50, 19]]},
+    {"from": "main.GP11", "to": "buzzer.SIG", "color": "yellow"},
+    {"from": "main.GND#7", "to": "buzzer.GND", "color": "black"}
+  ]
+}

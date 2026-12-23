@@ -31,3 +31,7 @@ resources/editor.bundle.js: editor/editor.js editor/tango.js package.json packag
 
 resources/editor.bundle.min.js: resources/editor.bundle.js
 	npx terser --compress --mangle --output=resources/editor.bundle.min.js resources/editor.bundle.js
+
+.PHONY: test-examples
+test-examples:
+	./examples/check.sh
